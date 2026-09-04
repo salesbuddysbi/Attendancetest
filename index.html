@@ -30,7 +30,6 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
     .card { background: var(--card-bg); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 20px; }
-    
     .profile-module { background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 24px; display: flex; align-items: center; gap: 16px; border: 1px solid #edf2f7; }
     .profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; flex-shrink: 0; box-shadow: 0 4px 10px rgba(228, 0, 70, 0.2); }
     .profile-details { display: flex; flex-direction: column; gap: 4px; }
@@ -42,7 +41,7 @@
     .input-group input, .input-group select { width: 100%; padding: 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; transition: 0.2s; background: #fff; }
     .input-group input:focus, .input-group select:focus { border-color: var(--secondary); outline: none; }
 
-    .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;}
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;}
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.7; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; box-shadow: 0 4px 15px rgba(228, 0, 70, 0.2); }
@@ -50,17 +49,17 @@
     .btn-warning { background: var(--warning); color: white; }
     .btn-success { background: var(--success); color: white; }
     .btn-secondary { background: #e2e8f0; color: var(--text-main); margin-top: 10px; }
+    .btn-small { padding: 8px; font-size: 0.8rem; border-radius: 6px; }
     
-    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 15px; }
+    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
     .status-active { background: #c6f6d5; color: #22543d; }
     .status-inactive { background: #fed7d7; color: #822727; }
     .status-complete { background: #bee3f8; color: #2a4365; }
     .status-warning { background: #feebc8; color: #9c4221; }
 
-    .timer-container { text-align: center; margin: 15px 0; padding: 15px; background: #fff5f7; border: 1px solid #fed7d7; border-radius: 12px; display: none; }
-    .timer-container.active { display: block; }
-    .timer-text { font-size: 2rem; font-weight: 700; color: var(--secondary); font-variant-numeric: tabular-nums; }
-    .timer-label { font-size: 0.8rem; color: var(--danger); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .timer-container { text-align: center; margin: 15px 0; padding: 10px; background: #fff5f7; border: 1px solid #fed7d7; border-radius: 12px; }
+    .timer-text { font-size: 1.8rem; font-weight: 700; color: var(--secondary); font-variant-numeric: tabular-nums; }
+    .timer-label { font-size: 0.75rem; color: var(--danger); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
 
     .time-display { display: flex; justify-content: space-between; background: #f8fafc; padding: 12px; border-radius: 10px; margin-top: 15px; font-size: 0.85rem; border: 1px solid #edf2f7; }
     .time-block { display: flex; flex-direction: column; gap: 4px; }
@@ -81,16 +80,23 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
 
-    .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
-    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #edf2f7; }
+    .master-meeting-list { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+    .meeting-row-card { background: #f8fafc; border: 1px solid #edf2f7; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+    .meeting-row-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.95rem; color: var(--primary);}
+    .meeting-row-actions { display: flex; gap: 10px; }
+
+    .report-meeting-card { background: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #edf2f7; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+    .report-meeting-header { border-bottom: 1px solid #edf2f7; padding-bottom: 10px; margin-bottom: 10px; font-weight: 700; color: var(--primary); display: flex; justify-content: space-between;}
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid #edf2f7; }
     .data-table th { background: #f8fafc; font-weight: 700; color: var(--text-light); }
     .mgr-row { cursor: pointer; transition: 0.2s; }
     .mgr-row:hover { background: #f8fafc; }
     .drilldown-row { display: none; background: #fafafa; }
     .drilldown-row.active { display: table-row; }
     .inner-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 5px 0; border: 1px dashed #cbd5e0; }
-    .inner-table th { background: #edf2f7; padding: 8px; }
-    .inner-table td { padding: 8px; border-bottom: 1px dashed #edf2f7; }
+    .inner-table th { background: #edf2f7; padding: 6px; }
+    .inner-table td { padding: 6px; border-bottom: 1px dashed #edf2f7; }
 
     .spinner { border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top: 3px solid #fff; width: 20px; height: 20px; animation: spin 1s linear infinite; display: none; }
     .btn.loading .spinner { display: block; }
@@ -139,35 +145,18 @@
         </div>
       </div>
 
-      <div class="card" id="actionCard">
-        <div style="display:flex; justify-content:space-between; align-items: flex-start;">
-           <div id="meetingStatusBadge" class="status-badge status-inactive">Checking...</div>
-        </div>
-        <h3 id="meetingTitle" style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);"></h3>
-        
-        <div id="timerContainer" class="timer-container">
-           <div class="timer-label">Time Remaining to Check-In</div>
-           <div class="timer-text" id="timerText">15:00</div>
-        </div>
-
-        <button id="actionBtn" class="btn btn-primary" style="display: none;" onclick="handleAttendanceAction()">
-           <span id="actionBtnText">Mark Attendance</span><div class="spinner"></div>
-        </button>
-
-        <div id="timeDisplayBlock" class="time-display" style="display: none;">
-           <div class="time-block">
-               <span class="time-label">Check-In</span>
-               <span class="time-value" id="displayCheckIn">--:--</span>
-           </div>
-           <div class="time-block" style="text-align: right;">
-               <span class="time-label">Check-Out</span>
-               <span class="time-value" id="displayCheckOut">--:--</span>
-           </div>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items: center; margin-bottom: 10px;">
+         <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary);">Today's Sessions</h3>
+         <button style="background:#edf2f7; border:none; color:var(--primary); padding:6px 12px; border-radius:8px; font-weight:600; cursor:pointer; font-size: 0.8rem;" onclick="loadAgentDashboard()">↻ Refresh</button>
+      </div>
+      
+      <!-- Multi-Meeting Container -->
+      <div id="agentMeetingsContainer">
+         <div class="card"><div class="status-badge status-inactive">Checking Meetings...</div></div>
       </div>
 
       <div class="stats-header">
-        Attendance Record
+        Completed Attendances
         <input type="month" id="monthPicker" style="padding: 6px; border: 1px solid #edf2f7; border-radius: 6px; font-family: inherit; font-size: 0.85rem;" onchange="loadAgentDashboard()">
       </div>
       
@@ -193,62 +182,50 @@
     <!-- Admin Dashboard -->
     <div id="adminDashboardScreen" class="screen">
       <div class="admin-tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('controls', this)">Controls</button>
+        <button class="tab-btn active" onclick="switchAdminTab('controls', this); fetchAdminMeetings();">Controls</button>
         <button class="tab-btn" onclick="switchAdminTab('live', this); fetchLiveReport();">Live Report</button>
         <button class="tab-btn" onclick="switchAdminTab('history', this)">History</button>
       </div>
 
-      <div id="tab-controls" class="tab-content active card">
-        <h3 style="margin-top:0; color: var(--primary);">Manage Meetings</h3>
-        <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 20px;">Meetings auto-close exactly 15 minutes after opening.</p>
-        <div class="input-group">
-          <label>Type of Meeting</label>
-          <select id="meetingTypeSelect">
-            <option>Branch Meeting (In Branch)</option>
-            <option>Branch Meeting (Outside Branch)</option>
-            <option>Unit Meeting (In Branch)</option>
-            <option>Unit Meeting (Outside Branch)</option>
-            <option>Training (In Branch)</option>
-            <option>Training (Outside Branch)</option>
-          </select>
+      <!-- Admin Tab: Controls -->
+      <div id="tab-controls" class="tab-content active">
+        <div class="card">
+            <h3 style="margin-top:0; color: var(--primary);">Open New Meeting</h3>
+            <div class="input-group">
+            <select id="meetingTypeSelect">
+                <option>Branch Meeting (In Branch)</option>
+                <option>Branch Meeting (Outside Branch)</option>
+                <option>Unit Meeting (In Branch)</option>
+                <option>Unit Meeting (Outside Branch)</option>
+                <option>Training (In Branch)</option>
+                <option>Training (Outside Branch)</option>
+            </select>
+            </div>
+            <button class="btn btn-primary" id="btnOpen" onclick="adminAction('Open')">Start 15-Min Session</button>
         </div>
-        <button class="btn btn-primary" id="btnOpen" onclick="adminAction('Open')">Open 15-Min Session</button>
-        
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-          <button class="btn btn-warning" id="btnReOpen" onclick="adminAction('Re-Open')">Re-Open Last</button>
-          <button class="btn btn-danger" id="btnClose" onclick="adminAction('Force-Close')">Force Close</button>
+
+        <h3 style="margin-top:20px; color: var(--primary); font-size: 1.1rem;">Master List (Today)</h3>
+        <div id="adminMasterList" class="master-meeting-list">
+            Loading meetings...
         </div>
       </div>
 
-      <div id="tab-live" class="tab-content card">
-        <h3 style="margin-top:0; color: var(--primary);">Live Status</h3>
-        <div style="font-size: 0.85rem; margin-bottom: 15px; font-weight:bold; color:var(--primary); background: #f8fafc; padding: 10px; border-radius: 8px;">
-            Overall Attendance: <span id="overallLiveCount">0/0 (0%)</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <thead><tr><th>Manager</th><th>Attended</th><th>Base</th><th>%</th></tr></thead>
-            <tbody id="liveReportTableBody"><tr><td colspan="4">Loading data...</td></tr></tbody>
-          </table>
-        </div>
+      <!-- Admin Tab: Live Report -->
+      <div id="tab-live" class="tab-content">
+        <div id="liveReportContainer">Loading live reports...</div>
       </div>
 
-      <div id="tab-history" class="tab-content card">
-        <h3 style="margin-top:0; color: var(--primary);">Past Reports</h3>
-        <div class="input-group">
-          <label>Select Date</label>
-          <input type="date" id="historyDate">
+      <!-- Admin Tab: History -->
+      <div id="tab-history" class="tab-content">
+        <div class="card">
+            <h3 style="margin-top:0; color: var(--primary);">Search Past Reports</h3>
+            <div class="input-group">
+                <label>Select Date</label>
+                <input type="date" id="historyDate">
+            </div>
+            <button class="btn btn-primary" onclick="fetchHistoryReport()">Fetch Report</button>
         </div>
-        <button class="btn btn-primary" onclick="fetchHistoryReport()">Fetch Report</button>
-        <div style="font-size: 0.85rem; margin-top: 15px; font-weight:bold; color:var(--primary); background: #f8fafc; padding: 10px; border-radius: 8px; display:none;" id="histOverallWrap">
-            Overall Attendance: <span id="histOverallCount">0/0 (0%)</span>
-        </div>
-        <div style="overflow-x:auto; margin-top: 15px;">
-          <table class="data-table" id="historyTable" style="display:none;">
-            <thead><tr><th>Manager</th><th>Attended</th><th>Base</th><th>%</th></tr></thead>
-            <tbody id="historyTableBody"></tbody>
-          </table>
-        </div>
+        <div id="historyReportContainer" style="margin-top: 15px;"></div>
       </div>
 
       <button class="btn btn-secondary" onclick="autoRoute()" style="margin-top: 20px;">Exit Admin</button>
@@ -259,11 +236,10 @@
 <script>
   // ==========================================
   // BRAND NEW APPS SCRIPT URL HERE
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzc4NTxTgdx9Z4_NFMfBy2rr21c4Gp_YCHRVGOtvHNjdEeLfzsTF_j00bSBkKwQJ4YL/exec';
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxTBvg0c7GxJO-0FcP9AE8oPD40NRaESrMMeBRMVhj1rcr3D2zmnuPqCI78ThpXVvKE/exec';
   // ==========================================
 
-  let currentMeeting = null;
-  let countdownInterval;
+  let agentCountdownIntervals = [];
 
   window.onload = () => {
     const now = new Date();
@@ -276,7 +252,7 @@
   function showToast(msg, type = 'success') {
     const toast = document.getElementById("toast");
     toast.innerText = msg; toast.className = `show ${type}`;
-    setTimeout(() => { toast.className = toast.className.replace(`show ${type}`, ""); }, 3000);
+    setTimeout(() => { toast.className = toast.className.replace(`show ${type}`, ""); }, 4000);
   }
 
   function format12Hour(isoString) {
@@ -322,11 +298,7 @@
   function logout() { 
     const btn = document.getElementById('logoutBtn');
     btn.classList.add('loading');
-    setTimeout(() => {
-        localStorage.clear(); 
-        btn.classList.remove('loading');
-        autoRoute(); 
-    }, 800);
+    setTimeout(() => { localStorage.clear(); btn.classList.remove('loading'); autoRoute(); }, 800);
   }
 
   function loginAgent() {
@@ -346,107 +318,106 @@
         localStorage.setItem('agentName', agent.name);
         localStorage.setItem('agentCluster', agent.cluster);
         autoRoute();
-      } else { 
-        err.style.display = 'block';
-      }
+      } else { err.style.display = 'block'; }
     });
   }
 
+  // --- AGENT DASHBOARD LOGIC ---
   function loadAgentDashboard() {
-    clearInterval(countdownInterval);
-    const badge = document.getElementById('meetingStatusBadge');
-    badge.innerText = 'Checking...'; badge.className = 'status-badge status-inactive';
+    agentCountdownIntervals.forEach(clearInterval); 
+    agentCountdownIntervals = [];
+    document.getElementById('agentMeetingsContainer').innerHTML = '<div class="card"><div class="status-badge status-inactive">Checking Meetings...</div></div>';
     
     const month = document.getElementById('monthPicker').value;
-
     callBackend('getAgentDashboard', {imd: localStorage.getItem('agentIMD'), month: month}, (data) => {
-      if(data.error) {
-         showToast(data.message || "System error", "error");
-         return;
-      }
-      renderActiveMeeting(data.activeMeeting, data.currentAttendance);
+      if(data.error) { showToast(data.message || "System error", "error"); return; }
+      renderAgentMeetings(data.todayMeetings, data.todayAttendances);
       renderStats(data.stats);
     });
   }
 
-  function startCountdown(expiryTimestamp) {
-      const timerUI = document.getElementById('timerContainer');
-      const textUI = document.getElementById('timerText');
-      const btn = document.getElementById('actionBtn');
-      const badge = document.getElementById('meetingStatusBadge');
-      
-      timerUI.classList.add('active');
-      timerUI.style.background = "#fff5f7";
-      clearInterval(countdownInterval);
+  function renderAgentMeetings(meetings, attendances) {
+      const container = document.getElementById('agentMeetingsContainer');
+      container.innerHTML = '';
 
-      countdownInterval = setInterval(() => {
+      if (!meetings || meetings.length === 0) {
+          container.innerHTML = '<div class="card" style="text-align:center; padding: 30px;"><div class="status-badge status-inactive" style="margin:0;">No Meetings Scheduled Today</div></div>';
+          return;
+      }
+
+      meetings.forEach((m, index) => {
+          let att = attendances[m.id]; 
+          let cardHtml = `<div class="card">`;
+          
+          if (m.status === 'Open' && !att) {
+              cardHtml += `
+                <div class="status-badge status-active">Session Open</div>
+                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
+                <div class="timer-container" style="display:block;">
+                   <div class="timer-label">Time to Check-In</div>
+                   <div class="timer-text" id="timer_${index}">15:00</div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="agentAction('markCheckIn', '${m.id}', this)">Check In</button>
+              `;
+              startAgentTimer(index, m.expiryTime);
+          } 
+          else if (att && !att.checkOut) {
+              // They are checked in but NOT checked out. This allows checkout EVEN IF the meeting closed.
+              let badgeState = m.status === 'Open' ? 'status-warning' : 'status-danger';
+              let badgeLabel = m.status === 'Open' ? 'Checked In' : 'Meeting Closed - Pending Check-Out';
+              cardHtml += `
+                <div class="status-badge ${badgeState}">${badgeLabel}</div>
+                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
+                <div class="time-display" style="display:flex;">
+                   <div class="time-block"><span class="time-label">Check-In</span><span class="time-value">${format12Hour(att.checkIn)}</span></div>
+                </div>
+                <button class="btn btn-danger" style="margin-top:15px;" onclick="agentAction('markCheckOut', '${m.id}', this)">Complete Check Out</button>
+              `;
+          }
+          else if (att && att.checkOut) {
+              // Fully Completed
+              cardHtml += `
+                <div class="status-badge status-complete">Full Attendance Marked</div>
+                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
+                <div class="time-display" style="display:flex;">
+                   <div class="time-block"><span class="time-label">Check-In</span><span class="time-value">${format12Hour(att.checkIn)}</span></div>
+                   <div class="time-block" style="text-align: right;"><span class="time-label">Check-Out</span><span class="time-value">${format12Hour(att.checkOut)}</span></div>
+                </div>
+              `;
+          } 
+          else {
+              cardHtml += `
+                <div class="status-badge status-inactive">Session Closed</div>
+                <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
+              `;
+          }
+          
+          cardHtml += `</div>`;
+          container.innerHTML += cardHtml;
+      });
+  }
+
+  function startAgentTimer(elementIdSuffix, expiryTimestamp) {
+      let interval = setInterval(() => {
+          let el = document.getElementById(`timer_${elementIdSuffix}`);
+          if(!el) return;
           let distance = expiryTimestamp - new Date().getTime();
           if (distance <= 0) {
-              clearInterval(countdownInterval);
-              textUI.innerText = "00:00"; timerUI.style.background = "#fed7d7";
-              badge.innerText = "Session Closed"; badge.className = "status-badge status-inactive";
-              btn.style.display = 'none';
+              clearInterval(interval);
+              el.innerText = "00:00"; 
+              loadAgentDashboard(); 
           } else {
-              let m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-              let s = Math.floor((distance % (1000 * 60)) / 1000);
-              textUI.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+              let min = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+              let sec = Math.floor((distance % (1000 * 60)) / 1000);
+              el.innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
           }
       }, 1000);
+      agentCountdownIntervals.push(interval);
   }
 
-  function renderActiveMeeting(meeting, attendance) {
-    currentMeeting = meeting;
-    const badge = document.getElementById('meetingStatusBadge');
-    const title = document.getElementById('meetingTitle');
-    const btn = document.getElementById('actionBtn');
-    const btnText = document.getElementById('actionBtnText');
-    const timerUI = document.getElementById('timerContainer');
-    const timeDisplay = document.getElementById('timeDisplayBlock');
-    
-    btn.classList.remove('loading'); btn.disabled = false;
-    timeDisplay.style.display = 'none';
-    
-    if(attendance) {
-        timeDisplay.style.display = 'flex';
-        document.getElementById('displayCheckIn').innerText = format12Hour(attendance.checkIn);
-        document.getElementById('displayCheckOut').innerText = attendance.checkOut ? format12Hour(attendance.checkOut) : '--:--';
-    }
-
-    if (!meeting) {
-       timerUI.classList.remove('active'); btn.style.display = 'none';
-       if(attendance) {
-           badge.className = 'status-badge status-complete'; badge.innerText = "Today's Session Complete";
-           title.style.display = 'block'; title.innerText = attendance.type;
-       } else {
-           badge.className = 'status-badge status-inactive'; badge.innerText = 'No Active Meetings';
-           title.style.display = 'none';
-       }
-    } else {
-       title.style.display = 'block'; title.innerText = meeting.type;
-       
-       if (!attendance) {
-           badge.className = 'status-badge status-active'; badge.innerText = 'Session Open';
-           btn.style.display = 'flex'; btn.className = 'btn btn-primary'; btnText.innerText = 'Check In';
-           startCountdown(meeting.expiryTime);
-       } else if (attendance && !attendance.checkOut) {
-           timerUI.classList.remove('active');
-           badge.className = 'status-badge status-warning'; badge.innerText = 'Checked In';
-           btn.style.display = 'flex'; btn.className = 'btn btn-danger'; btnText.innerText = 'Check Out';
-       } else {
-           timerUI.classList.remove('active'); btn.style.display = 'none';
-           badge.className = 'status-badge status-complete'; badge.innerText = 'Attendance Completed';
-       }
-    }
-  }
-
-  function handleAttendanceAction() {
-    const btn = document.getElementById('actionBtn');
-    const isCheckOut = btn.classList.contains('btn-danger');
-    
+  function agentAction(endpoint, meetingId, btn) {
     btn.classList.add('loading'); btn.disabled = true;
-    const endpoint = isCheckOut ? 'markCheckOut' : 'markCheckIn';
-
-    callBackend(endpoint, { imd: localStorage.getItem('agentIMD'), meetingId: currentMeeting.id }, (res) => {
+    callBackend(endpoint, { imd: localStorage.getItem('agentIMD'), meetingId: meetingId }, (res) => {
         if(res.status === 'success') showToast(res.message);
         else showToast(res.message, "error");
         loadAgentDashboard();
@@ -462,24 +433,21 @@
       container.innerHTML += `
         <div class="stat-card">
           <div class="stat-title">${type}</div>
-          <div class="stat-numbers">
-            <span>Attended: <strong style="color:var(--primary)">${data.attended} / ${data.scheduled}</strong></span>
-            <span style="color:var(--secondary)"><strong>${percent}%</strong></span>
-          </div>
+          <div class="stat-numbers"><span>Fully Attended: <strong style="color:var(--primary)">${data.attended} / ${data.scheduled}</strong></span><span style="color:var(--secondary)"><strong>${percent}%</strong></span></div>
           <div class="progress-bar"><div class="progress-fill" style="width: ${percent}%"></div></div>
         </div>`;
     }
   }
 
+  // --- ADMIN LOGIC ---
   function verifyAdminPin() {
     const pin = document.getElementById('adminPinInput').value;
     const btn = document.getElementById('pinBtn');
     if(!pin) return;
-    
     btn.classList.add('loading'); btn.disabled = true;
     callBackend('verifyAdmin', {pin: pin}, (isValid) => {
       btn.classList.remove('loading'); btn.disabled = false;
-      if(isValid) { document.getElementById('adminPinInput').value = ''; navTo('adminDashboardScreen'); } 
+      if(isValid) { document.getElementById('adminPinInput').value = ''; navTo('adminDashboardScreen'); fetchAdminMeetings(); } 
       else { showToast("Invalid PIN", "error"); }
     });
   }
@@ -491,36 +459,99 @@
     document.getElementById('tab-' + tabId).classList.add('active');
   }
 
-  function adminAction(action) {
-    callBackend('adminMeetingAction', { actionType: action, type: document.getElementById('meetingTypeSelect').value }, 
-    (res) => showToast(res.message));
+  function fetchAdminMeetings() {
+      document.getElementById('adminMasterList').innerHTML = 'Loading...';
+      callBackend('getAdminDashboard', {}, (meetings) => {
+          let html = '';
+          if(meetings.length === 0) { html = '<div class="meeting-row-card">No meetings opened today.</div>'; }
+          else {
+              meetings.forEach(m => {
+                  let statusColor = m.status === 'Open' ? 'var(--success)' : 'var(--danger)';
+                  html += `
+                    <div class="meeting-row-card">
+                       <div class="meeting-row-header">
+                          <span>${m.type}</span>
+                          <span style="color:${statusColor}; font-size:0.8rem;">${m.status}</span>
+                       </div>
+                       <div style="font-size: 0.8rem; color: var(--text-light);">Opened: ${format12Hour(m.startTime)}</div>
+                       <div class="meeting-row-actions">
+                          ${m.status === 'Open' 
+                            ? `<button class="btn btn-danger btn-small" onclick="adminAction('Force-Close', null, '${m.id}')">Force Close</button>`
+                            : `<button class="btn btn-warning btn-small" onclick="adminAction('Re-Open', null, '${m.id}')">Re-Open (15m)</button>`
+                          }
+                       </div>
+                    </div>`;
+              });
+          }
+          document.getElementById('adminMasterList').innerHTML = html;
+      });
   }
 
-  function buildManagerTable(dataObj, tableBodyId) {
-      const tbody = document.getElementById(tableBodyId);
-      if(!dataObj || !dataObj.managers || dataObj.managers.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4">No data available.</td></tr>'; return;
+  function adminAction(actionType, typeStr, meetingId) {
+    let payload = { actionType: actionType };
+    if(typeStr) payload.type = typeStr;
+    if(meetingId) payload.meetingId = meetingId;
+    
+    if(actionType === 'Open') payload.type = document.getElementById('meetingTypeSelect').value;
+
+    callBackend('adminMeetingAction', payload, (res) => {
+        showToast(res.message, res.success ? 'success' : 'error');
+        fetchAdminMeetings();
+    });
+  }
+
+  function buildMultiMeetingReports(meetingsData, containerId) {
+      const container = document.getElementById(containerId);
+      if(!meetingsData || meetingsData.length === 0) {
+          container.innerHTML = '<div class="card">No meeting data available for this date.</div>'; return;
       }
       
       let html = '';
-      dataObj.managers.forEach((m, idx) => {
-          let pct = m.base > 0 ? Math.round((m.attended/m.base)*100) : 0;
-          html += `<tr class="mgr-row" onclick="toggleDrilldown('${tableBodyId}_dd_${idx}')">
-                      <td><strong>${m.name} ▾</strong></td><td>${m.attended}</td><td>${m.base}</td><td><strong>${pct}%</strong></td>
-                   </tr>`;
+      meetingsData.forEach((m, mIdx) => {
+          let pct = m.totalBase > 0 ? Math.round((m.totalAttended/m.totalBase)*100) : 0;
           
-          if (m.agents && m.agents.length > 0) {
-              let inner = `<table class="inner-table"><tr><th>Agent</th><th>IMD</th><th>Type</th><th>In</th><th>Out</th></tr>`;
-              m.agents.forEach(a => {
-                  inner += `<tr><td>${a.name}</td><td>${a.imd}</td><td>${a.type}</td>
-                            <td style="color:var(--success)">${format12Hour(a.checkIn)}</td>
-                            <td style="color:var(--danger)">${format12Hour(a.checkOut)}</td></tr>`;
+          let card = `
+            <div class="report-meeting-card">
+              <div class="report-meeting-header">
+                 <span>${m.type} (${format12Hour(m.startTime)})</span>
+                 <span>${m.totalAttended}/${m.totalBase} (${pct}%)</span>
+              </div>
+              <div style="overflow-x:auto;">
+                 <table class="data-table">
+                   <thead><tr><th>Manager</th><th>Attended</th><th>Base</th><th>%</th></tr></thead>
+                   <tbody>
+          `;
+          
+          if(m.managers && m.managers.length > 0) {
+              m.managers.forEach((mgr, idx) => {
+                  let mPct = mgr.base > 0 ? Math.round((mgr.attended/mgr.base)*100) : 0;
+                  let drillId = `${containerId}_m${mIdx}_d${idx}`;
+                  
+                  card += `<tr class="mgr-row" onclick="toggleDrilldown('${drillId}')">
+                             <td><strong>${mgr.name} ▾</strong></td><td>${mgr.attended}</td><td>${mgr.base}</td><td><strong>${mPct}%</strong></td>
+                           </tr>`;
+                  
+                  if(mgr.agents && mgr.agents.length > 0) {
+                      let inner = `<table class="inner-table"><tr><th>Agent</th><th>In</th><th>Out</th></tr>`;
+                      mgr.agents.forEach(a => {
+                          // Note if they haven't checked out yet
+                          let statusTag = a.checkOut ? '' : '<span style="color:var(--warning); font-size:0.7rem; font-weight:bold;"> (Pending Checkout)</span>';
+                          inner += `<tr><td>${a.name} <span style="color:#a0aec0;font-size:0.7rem;">(${a.imd})</span><br>${statusTag}</td>
+                                    <td style="color:var(--success)">${format12Hour(a.checkIn)}</td>
+                                    <td style="color:var(--danger)">${a.checkOut ? format12Hour(a.checkOut) : '--:--'}</td></tr>`;
+                      });
+                      inner += `</table>`;
+                      card += `<tr id="${drillId}" class="drilldown-row"><td colspan="4">${inner}</td></tr>`;
+                  }
               });
-              inner += `</table>`;
-              html += `<tr id="${tableBodyId}_dd_${idx}" class="drilldown-row"><td colspan="4">${inner}</td></tr>`;
+          } else {
+              card += `<tr><td colspan="4">No attendances yet.</td></tr>`;
           }
+          
+          card += `</tbody></table></div></div>`;
+          html += card;
       });
-      tbody.innerHTML = html;
+      container.innerHTML = html;
   }
 
   function toggleDrilldown(id) {
@@ -529,29 +560,15 @@
   }
 
   function fetchLiveReport() {
-      document.getElementById('liveReportTableBody').innerHTML = '<tr><td colspan="4">Fetching...</td></tr>';
-      callBackend('getLiveManagerReport', {}, (data) => {
-          if(data.error) return showToast("Data error", "error");
-          let pct = data.totalBase > 0 ? Math.round((data.totalAttended/data.totalBase)*100) : 0;
-          document.getElementById('overallLiveCount').innerText = `${data.totalAttended} / ${data.totalBase} (${pct}%)`;
-          buildManagerTable(data, 'liveReportTableBody');
-      });
+      document.getElementById('liveReportContainer').innerHTML = 'Loading live reports...';
+      callBackend('getLiveManagerReport', {}, (data) => { buildMultiMeetingReports(data, 'liveReportContainer'); });
   }
 
   function fetchHistoryReport() {
       const date = document.getElementById('historyDate').value;
       if(!date) return showToast("Select a date", "error");
-      
-      document.getElementById('historyTable').style.display = 'table';
-      document.getElementById('histOverallWrap').style.display = 'block';
-      document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="4">Fetching...</td></tr>';
-      
-      callBackend('getHistoricalReport', {date: date}, (data) => {
-          if(data.error) return showToast("Data error", "error");
-          let pct = data.totalBase > 0 ? Math.round((data.totalAttended/data.totalBase)*100) : 0;
-          document.getElementById('histOverallCount').innerText = `${data.totalAttended} / ${data.totalBase} (${pct}%)`;
-          buildManagerTable(data, 'historyTableBody');
-      });
+      document.getElementById('historyReportContainer').innerHTML = 'Fetching reports...';
+      callBackend('getHistoricalReport', {date: date}, (data) => { buildMultiMeetingReports(data, 'historyReportContainer'); });
   }
 </script>
 </body>
