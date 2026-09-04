@@ -193,15 +193,14 @@
             <h3 style="margin-top:0; color: var(--primary);">Open New Meeting</h3>
             <div class="input-group">
             <select id="meetingTypeSelect">
-                <option>Branch Meeting (In Branch)</option>
-                <option>Branch Meeting (Outside Branch)</option>
-                <option>Unit Meeting (In Branch)</option>
-                <option>Unit Meeting (Outside Branch)</option>
-                <option>Training (In Branch)</option>
-                <option>Training (Outside Branch)</option>
+                <option>Branch Meeting</option>
+                <option>Unit Meeting</option>
+                <option>Training</option>
             </select>
             </div>
-            <button class="btn btn-primary" id="btnOpen" onclick="adminAction('Open')">Start 15-Min Session</button>
+            <button class="btn btn-primary" id="btnOpen" onclick="adminAction('Open', null, null, this)">
+                <span>Start 15-Min Session</span><div class="spinner"></div>
+            </button>
         </div>
 
         <h3 style="margin-top:20px; color: var(--primary); font-size: 1.1rem;">Master List (Today)</h3>
@@ -236,7 +235,7 @@
 <script>
   // ==========================================
   // BRAND NEW APPS SCRIPT URL HERE
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxTBvg0c7GxJO-0FcP9AE8oPD40NRaESrMMeBRMVhj1rcr3D2zmnuPqCI78ThpXVvKE/exec';
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxKwF13TVYU5BcA4sHdOJMWe8Mf9L_Jpn-ltc6FPQjKS2_ntkiCA1o_wQktk4Al_gb2/exec';
   // ==========================================
 
   let agentCountdownIntervals = [];
@@ -318,7 +317,9 @@
         localStorage.setItem('agentName', agent.name);
         localStorage.setItem('agentCluster', agent.cluster);
         autoRoute();
-      } else { err.style.display = 'block'; }
+      } else { 
+        err.style.display = 'block'; 
+      }
     });
   }
 
@@ -357,12 +358,11 @@
                    <div class="timer-label">Time to Check-In</div>
                    <div class="timer-text" id="timer_${index}">15:00</div>
                 </div>
-                <button class="btn btn-primary" style="margin-top:15px;" onclick="agentAction('markCheckIn', '${m.id}', this)">Check In</button>
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="agentAction('markCheckIn', '${m.id}', this)"><span>Check In</span><div class="spinner"></div></button>
               `;
               startAgentTimer(index, m.expiryTime);
           } 
           else if (att && !att.checkOut) {
-              // They are checked in but NOT checked out. This allows checkout EVEN IF the meeting closed.
               let badgeState = m.status === 'Open' ? 'status-warning' : 'status-danger';
               let badgeLabel = m.status === 'Open' ? 'Checked In' : 'Meeting Closed - Pending Check-Out';
               cardHtml += `
@@ -371,11 +371,10 @@
                 <div class="time-display" style="display:flex;">
                    <div class="time-block"><span class="time-label">Check-In</span><span class="time-value">${format12Hour(att.checkIn)}</span></div>
                 </div>
-                <button class="btn btn-danger" style="margin-top:15px;" onclick="agentAction('markCheckOut', '${m.id}', this)">Complete Check Out</button>
+                <button class="btn btn-danger" style="margin-top:15px;" onclick="agentAction('markCheckOut', '${m.id}', this)"><span>Complete Check Out</span><div class="spinner"></div></button>
               `;
           }
           else if (att && att.checkOut) {
-              // Fully Completed
               cardHtml += `
                 <div class="status-badge status-complete">Full Attendance Marked</div>
                 <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
@@ -459,44 +458,61 @@
     document.getElementById('tab-' + tabId).classList.add('active');
   }
 
+  function renderAdminMeetings(meetings) {
+      let html = '';
+      if(!meetings || meetings.length === 0) { 
+          html = '<div class="meeting-row-card">No meetings opened today.</div>'; 
+      } else {
+          meetings.forEach(m => {
+              let statusColor = m.status === 'Open' ? 'var(--success)' : 'var(--danger)';
+              html += `
+                <div class="meeting-row-card">
+                   <div class="meeting-row-header">
+                      <span>${m.type}</span>
+                      <span style="color:${statusColor}; font-size:0.8rem;">${m.status}</span>
+                   </div>
+                   <div style="font-size: 0.8rem; color: var(--text-light);">Opened: ${format12Hour(m.startTime)}</div>
+                   <div class="meeting-row-actions">
+                      ${m.status === 'Open' 
+                        ? `<button class="btn btn-danger btn-small" onclick="adminAction('Force-Close', null, '${m.id}', this)"><span>Force Close</span><div class="spinner"></div></button>`
+                        : `<button class="btn btn-warning btn-small" onclick="adminAction('Re-Open', null, '${m.id}', this)"><span>Re-Open (15m)</span><div class="spinner"></div></button>`
+                      }
+                   </div>
+                </div>`;
+          });
+      }
+      document.getElementById('adminMasterList').innerHTML = html;
+  }
+
   function fetchAdminMeetings() {
       document.getElementById('adminMasterList').innerHTML = 'Loading...';
       callBackend('getAdminDashboard', {}, (meetings) => {
-          let html = '';
-          if(meetings.length === 0) { html = '<div class="meeting-row-card">No meetings opened today.</div>'; }
-          else {
-              meetings.forEach(m => {
-                  let statusColor = m.status === 'Open' ? 'var(--success)' : 'var(--danger)';
-                  html += `
-                    <div class="meeting-row-card">
-                       <div class="meeting-row-header">
-                          <span>${m.type}</span>
-                          <span style="color:${statusColor}; font-size:0.8rem;">${m.status}</span>
-                       </div>
-                       <div style="font-size: 0.8rem; color: var(--text-light);">Opened: ${format12Hour(m.startTime)}</div>
-                       <div class="meeting-row-actions">
-                          ${m.status === 'Open' 
-                            ? `<button class="btn btn-danger btn-small" onclick="adminAction('Force-Close', null, '${m.id}')">Force Close</button>`
-                            : `<button class="btn btn-warning btn-small" onclick="adminAction('Re-Open', null, '${m.id}')">Re-Open (15m)</button>`
-                          }
-                       </div>
-                    </div>`;
-              });
-          }
-          document.getElementById('adminMasterList').innerHTML = html;
+          renderAdminMeetings(meetings);
       });
   }
 
-  function adminAction(actionType, typeStr, meetingId) {
+  function adminAction(actionType, typeStr, meetingId, btnElem) {
     let payload = { actionType: actionType };
     if(typeStr) payload.type = typeStr;
     if(meetingId) payload.meetingId = meetingId;
-    
     if(actionType === 'Open') payload.type = document.getElementById('meetingTypeSelect').value;
+
+    if (btnElem) {
+        btnElem.classList.add('loading');
+        btnElem.disabled = true;
+    }
 
     callBackend('adminMeetingAction', payload, (res) => {
         showToast(res.message, res.success ? 'success' : 'error');
-        fetchAdminMeetings();
+        if(btnElem) {
+            btnElem.classList.remove('loading');
+            btnElem.disabled = false;
+        }
+        if (res.meetings) {
+            renderAdminMeetings(res.meetings);
+        } else {
+            fetchAdminMeetings();
+        }
     });
   }
 
@@ -534,7 +550,6 @@
                   if(mgr.agents && mgr.agents.length > 0) {
                       let inner = `<table class="inner-table"><tr><th>Agent</th><th>In</th><th>Out</th></tr>`;
                       mgr.agents.forEach(a => {
-                          // Note if they haven't checked out yet
                           let statusTag = a.checkOut ? '' : '<span style="color:var(--warning); font-size:0.7rem; font-weight:bold;"> (Pending Checkout)</span>';
                           inner += `<tr><td>${a.name} <span style="color:#a0aec0;font-size:0.7rem;">(${a.imd})</span><br>${statusTag}</td>
                                     <td style="color:var(--success)">${format12Hour(a.checkIn)}</td>
