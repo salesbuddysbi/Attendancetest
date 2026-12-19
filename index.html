@@ -1,590 +1,1717 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>SBI General Attendance</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuickDrop — Instant Laptop &amp; Phone Messenger</title>
+  <!-- PWA / Add to Home Screen Support -->
+  <meta name="theme-color" content="#008069" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QuickDrop" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="appIconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23008069'/%3E%3Cpath d='M98 30L28 60l26 11 11 27 33-68z' fill='none' stroke='%23ffffff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23008069'/%3E%3Cpath d='M98 30L28 60l26 11 11 27 33-68z' fill='none' stroke='%23ffffff' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            wa: {
+              teal: '#008069',
+              tealDark: '#006855',
+              green: '#00a884',
+              outLight: '#d9fdd3',
+              outDark: '#005c4b',
+              bgLight: '#efeae2',
+              bgDark: '#0b141a',
+              panelDark: '#111b21',
+              headerDark: '#202c33',
+              inputDark: '#2a3942'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --primary: #3a1a5b; --secondary: #e40046; --bg-color: #f4f6f9;
-      --card-bg: #ffffff; --text-main: #2d3748; --text-light: #718096;
-      --success: #38a169; --danger: #e53e3e; --warning: #dd6b20;
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; }
+    .chat-wallpaper {
+      background-color: #efeae2;
+      background-image: radial-gradient(rgba(11, 20, 26, 0.055) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    body, html { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; color: var(--text-main); -webkit-tap-highlight-color: transparent; }
-    
-    .app-wrapper { display: flex; justify-content: center; min-height: 100vh; width: 100%; }
-    .app-container { width: 100%; background: var(--bg-color); position: relative; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
-    
-    @media (min-width: 768px) {
-      .app-wrapper { padding: 40px 20px; align-items: flex-start; }
-      .app-container { max-width: 800px; min-height: auto; border-radius: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.08); overflow: hidden; }
+    .dark .chat-wallpaper {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
-
-    .navbar { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: 20px; color: white; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 10; }
-    .navbar h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; text-align: center;}
-    
-    .screen { display: none; padding: 20px; animation: fadeIn 0.3s ease; flex-grow: 1; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    .card { background: var(--card-bg); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 20px; }
-    .profile-module { background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 24px; display: flex; align-items: center; gap: 16px; border: 1px solid #edf2f7; }
-    .profile-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; flex-shrink: 0; box-shadow: 0 4px 10px rgba(228, 0, 70, 0.2); }
-    .profile-details { display: flex; flex-direction: column; gap: 4px; }
-    .greeting { font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--primary); }
-    .sub-greeting { color: var(--text-light); font-size: 0.85rem; margin: 0; font-weight: 600; line-height: 1.4;}
-
-    .input-group { margin-bottom: 16px; }
-    .input-group label { display: block; font-size: 0.85rem; color: var(--text-light); margin-bottom: 6px; font-weight: 600; }
-    .input-group input, .input-group select { width: 100%; padding: 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 1rem; transition: 0.2s; background: #fff; }
-    .input-group input:focus, .input-group select:focus { border-color: var(--secondary); outline: none; }
-
-    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;}
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; box-shadow: 0 4px 15px rgba(228, 0, 70, 0.2); }
-    .btn-danger { background: var(--danger); color: white; }
-    .btn-warning { background: var(--warning); color: white; }
-    .btn-success { background: var(--success); color: white; }
-    .btn-secondary { background: #e2e8f0; color: var(--text-main); margin-top: 10px; }
-    .btn-small { padding: 8px; font-size: 0.8rem; border-radius: 6px; }
-    
-    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
-    .status-active { background: #c6f6d5; color: #22543d; }
-    .status-inactive { background: #fed7d7; color: #822727; }
-    .status-complete { background: #bee3f8; color: #2a4365; }
-    .status-warning { background: #feebc8; color: #9c4221; }
-
-    .timer-container { text-align: center; margin: 15px 0; padding: 10px; background: #fff5f7; border: 1px solid #fed7d7; border-radius: 12px; }
-    .timer-text { font-size: 1.8rem; font-weight: 700; color: var(--secondary); font-variant-numeric: tabular-nums; }
-    .timer-label { font-size: 0.75rem; color: var(--danger); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-
-    .time-display { display: flex; justify-content: space-between; background: #f8fafc; padding: 12px; border-radius: 10px; margin-top: 15px; font-size: 0.85rem; border: 1px solid #edf2f7; }
-    .time-block { display: flex; flex-direction: column; gap: 4px; }
-    .time-label { color: var(--text-light); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
-    .time-value { color: var(--text-main); font-weight: 700; }
-
-    .stats-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; margin-top: 10px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .stat-card { background: var(--card-bg); border-radius: 12px; padding: 16px; border: 1px solid #edf2f7; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
-    .stat-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px;}
-    .stat-numbers { font-size: 0.85rem; color: var(--text-light); display: flex; justify-content: space-between; font-weight: 600;}
-    .progress-bar { width: 100%; height: 8px; background: #edf2f7; border-radius: 4px; margin-top: 12px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 4px; width: 0%; transition: width 1s ease; }
-
-    .admin-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; overflow-x: auto; }
-    .tab-btn { background: none; border: none; font-size: 0.9rem; font-weight: 600; color: var(--text-light); padding: 8px 12px; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); margin-bottom: -12px; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
-
-    .master-meeting-list { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
-    .meeting-row-card { background: #f8fafc; border: 1px solid #edf2f7; padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
-    .meeting-row-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.95rem; color: var(--primary);}
-    .meeting-row-actions { display: flex; gap: 10px; }
-
-    .report-meeting-card { background: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 1px solid #edf2f7; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
-    .report-meeting-header { border-bottom: 1px solid #edf2f7; padding-bottom: 10px; margin-bottom: 10px; font-weight: 700; color: var(--primary); display: flex; justify-content: space-between;}
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid #edf2f7; }
-    .data-table th { background: #f8fafc; font-weight: 700; color: var(--text-light); }
-    .mgr-row { cursor: pointer; transition: 0.2s; }
-    .mgr-row:hover { background: #f8fafc; }
-    .drilldown-row { display: none; background: #fafafa; }
-    .drilldown-row.active { display: table-row; }
-    .inner-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 5px 0; border: 1px dashed #cbd5e0; }
-    .inner-table th { background: #edf2f7; padding: 6px; }
-    .inner-table td { padding: 6px; border-bottom: 1px dashed #edf2f7; }
-
-    .spinner { border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top: 3px solid #fff; width: 20px; height: 20px; animation: spin 1s linear infinite; display: none; }
-    .btn.loading .spinner { display: block; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-    .error-text { color: var(--danger); font-size: 0.85rem; font-weight: 600; text-align: center; margin-top: 10px; display: none; }
-
-    #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s, bottom 0.3s; font-weight: 600;}
-    #toast.show { visibility: visible; bottom: 50px; opacity: 1; }
-    #toast.success { background-color: var(--success); }
-    #toast.error { background-color: var(--danger); }
+    .bubble-out {
+      border-radius: 12px 2px 12px 12px;
+      box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.08);
+    }
+    .bubble-in {
+      border-radius: 2px 12px 12px 12px;
+      box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.08);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(134, 150, 160, 0.35); border-radius: 3px; }
+    #qrContainer img, #qrContainer canvas { margin: 0 auto; border-radius: 8px; max-width: 100%; height: auto; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-anim { animation: fadeSlideUp 0.18s ease-out; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .rec-dot { animation: pulseDot 1s infinite; }
   </style>
 </head>
-<body>
+<body class="bg-white dark:bg-wa-bgDark text-slate-900 dark:text-slate-100 h-full w-full flex flex-col">
 
-<div id="toast">Message here</div>
+  <!-- Main App Shell -->
+  <div class="flex h-full w-full overflow-hidden relative">
 
-<div class="app-wrapper">
-  <div class="app-container">
-    <div class="navbar"><h1>SBI General Portal</h1></div>
-
-    <!-- Agent Login -->
-    <div id="loginScreen" class="screen">
-      <div class="card" style="margin-top: 20px;">
-        <h2 style="margin-top:0; color: var(--primary);">Agent Access</h2>
-        <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 24px;">Enter your IMD code to mark attendance.</p>
-        <div class="input-group">
-          <label>IMD Code</label>
-          <input type="text" id="loginIMD" placeholder="e.g. IMD12345">
+    <!-- Left Sidebar (Pairing & Devices) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-full sm:w-80 lg:w-96 bg-white dark:bg-wa-panelDark border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ease-out md:static md:translate-x-0">
+      <!-- Sidebar Header -->
+      <div class="h-16 px-4 bg-wa-teal dark:bg-wa-headerDark text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="send" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-semibold text-base leading-tight truncate">QuickDrop</h1>
+            <p class="text-[11px] text-emerald-100/90 dark:text-slate-300 truncate">Laptop ↔ Phone Cloud Sync</p>
+          </div>
         </div>
-        <button class="btn btn-primary" onclick="loginAgent()" id="loginBtn">
-           <span>Log In</span><div class="spinner"></div>
-        </button>
-        <div id="loginError" class="error-text">Enter correct Code to Mark Attendance</div>
-      </div>
-      <a style="display:block; text-align:center; font-size:0.8rem; text-decoration:underline; cursor:pointer; color: var(--text-light); margin-top: 30px;" onclick="navTo('adminPinScreen')">Admin Portal</a>
-    </div>
-
-    <!-- Agent Dashboard -->
-    <div id="dashboardScreen" class="screen">
-      <div class="profile-module">
-        <div class="profile-avatar" id="profileAvatar">A</div>
-        <div class="profile-details">
-          <h2 class="greeting" id="greetText">Welcome!</h2>
-          <div class="sub-greeting"><span id="subGreetName">Loading...</span><br><span id="subGreetIMD">IMD: --</span></div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" class="p-2 rounded-full hover:bg-white/15 transition-colors">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="closeSidebarBtn" type="button" title="Go to Chat" class="p-2 rounded-full hover:bg-white/15 transition-colors md:hidden">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items: center; margin-bottom: 10px;">
-         <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary);">Today's Sessions</h3>
-         <button style="background:#edf2f7; border:none; color:var(--primary); padding:6px 12px; border-radius:8px; font-weight:600; cursor:pointer; font-size: 0.8rem;" onclick="loadAgentDashboard()">↻ Refresh</button>
-      </div>
-      
-      <!-- Multi-Meeting Container -->
-      <div id="agentMeetingsContainer">
-         <div class="card"><div class="status-badge status-inactive">Checking Meetings...</div></div>
-      </div>
+      <!-- Sidebar Body -->
+      <div class="flex-1 overflow-y-auto overflow-x-hidden custom-scroll p-3.5 sm:p-4 space-y-3.5">
 
-      <div class="stats-header">
-        Completed Attendances
-        <input type="month" id="monthPicker" style="padding: 6px; border: 1px solid #edf2f7; border-radius: 6px; font-family: inherit; font-size: 0.85rem;" onchange="loadAgentDashboard()">
-      </div>
-      
-      <div id="statsContainer" class="stats-grid"></div>
-
-      <button class="btn btn-secondary" id="logoutBtn" onclick="logout()" style="margin-top: 24px;">
-         <span>Log Out</span><div class="spinner"></div>
-      </button>
-    </div>
-
-    <!-- Admin PIN -->
-    <div id="adminPinScreen" class="screen">
-      <div class="card" style="margin-top: 20px;">
-        <h2 style="margin-top:0; color: var(--primary);">Admin Login</h2>
-        <div class="input-group"><label>Security PIN</label><input type="password" id="adminPinInput" placeholder="****"></div>
-        <button class="btn btn-primary" onclick="verifyAdminPin()" id="pinBtn">
-            <span>Validate</span><div class="spinner"></div>
-        </button>
-        <button class="btn btn-secondary" onclick="autoRoute()">Cancel</button>
-      </div>
-    </div>
-
-    <!-- Admin Dashboard -->
-    <div id="adminDashboardScreen" class="screen">
-      <div class="admin-tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('controls', this); fetchAdminMeetings();">Controls</button>
-        <button class="tab-btn" onclick="switchAdminTab('live', this); fetchLiveReport();">Live Report</button>
-        <button class="tab-btn" onclick="switchAdminTab('history', this)">History</button>
-      </div>
-
-      <!-- Admin Tab: Controls -->
-      <div id="tab-controls" class="tab-content active">
-        <div class="card">
-            <h3 style="margin-top:0; color: var(--primary);">Open New Meeting</h3>
-            <div class="input-group">
-            <select id="meetingTypeSelect">
-                <option>Branch Meeting</option>
-                <option>Unit Meeting</option>
-                <option>Training</option>
-            </select>
-            </div>
-            <button class="btn btn-primary" id="btnOpen" onclick="adminAction('Open', null, null, this)">
-                <span>Start 15-Min Session</span><div class="spinner"></div>
+        <!-- Device Identity & Network Status -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-wa-headerDark/60 border border-slate-200/80 dark:border-slate-700/70">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">This Device</span>
+            <span id="peerStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Connecting...
+            </span>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <input id="deviceNameInput" type="text" maxlength="24" class="min-w-0 flex-1 w-full text-sm font-medium bg-white dark:bg-wa-inputDark border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-wa-green/40" aria-label="Device Name" />
+            <button id="reconnectPeerBtn" type="button" title="Refresh Sync" class="p-2 rounded-lg bg-white dark:bg-wa-inputDark border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors shrink-0">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
+          </div>
         </div>
 
-        <h3 style="margin-top:20px; color: var(--primary); font-size: 1.1rem;">Master List (Today)</h3>
-        <div id="adminMasterList" class="master-meeting-list">
-            Loading meetings...
-        </div>
-      </div>
-
-      <!-- Admin Tab: Live Report -->
-      <div id="tab-live" class="tab-content">
-        <div id="liveReportContainer">Loading live reports...</div>
-      </div>
-
-      <!-- Admin Tab: History -->
-      <div id="tab-history" class="tab-content">
-        <div class="card">
-            <h3 style="margin-top:0; color: var(--primary);">Search Past Reports</h3>
-            <div class="input-group">
-                <label>Select Date</label>
-                <input type="date" id="historyDate">
+        <!-- QR Code & Room Code Card -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-wa-headerDark/40 border border-slate-200 dark:border-slate-700/80 text-center space-y-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 text-left">
+            <div class="min-w-0">
+              <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Scan to Connect</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Works across Wi-Fi &amp; mobile data</p>
             </div>
-            <button class="btn btn-primary" onclick="fetchHistoryReport()">Fetch Report</button>
+            <button id="newCodeBtn" type="button" title="Generate New Code" class="text-xs font-medium text-wa-teal dark:text-wa-green hover:underline shrink-0">New code</button>
+          </div>
+
+          <div class="flex justify-center py-1">
+            <div class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-sm inline-block">
+              <div id="qrContainer" class="w-[144px] h-[144px] flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Room Code Pill -->
+          <div class="flex items-center justify-between gap-2 bg-slate-100 dark:bg-wa-inputDark rounded-lg px-3 py-2 min-w-0">
+            <div class="text-left min-w-0">
+              <span class="block text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Your Pairing Code</span>
+              <span id="myCodeDisplay" class="font-mono text-base sm:text-lg font-bold tracking-widest text-slate-900 dark:text-white block truncate">------</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="copyCodeBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Code
+              </button>
+              <button id="copyLinkBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-wa-teal text-white hover:bg-wa-tealDark transition-colors">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                Link
+              </button>
+            </div>
+          </div>
         </div>
-        <div id="historyReportContainer" style="margin-top: 15px;"></div>
+
+        <!-- Connect to Another Device Form -->
+        <form id="connectForm" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-wa-headerDark/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5 overflow-hidden">
+          <label for="remoteCodeInput" class="block text-sm font-semibold text-slate-800 dark:text-slate-100">Connect to Another Device</label>
+          <div class="flex items-center gap-2 min-w-0">
+            <input id="remoteCodeInput" type="text" maxlength="10" placeholder="Enter 6-digit code" autocomplete="off" class="min-w-0 flex-1 w-full uppercase font-mono tracking-wider text-sm bg-white dark:bg-wa-inputDark border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-wa-green/50" />
+            <button id="connectBtn" type="submit" class="px-4 py-2 rounded-lg bg-wa-green hover:bg-wa-teal text-white text-sm font-semibold transition-colors shrink-0">
+              Connect
+            </button>
+          </div>
+        </form>
+
+        <!-- Personal Auto-Connect Room + PIN -->
+        <form id="personalRoomForm" class="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-wa-headerDark/40 border border-slate-200 dark:border-slate-700/80 space-y-2.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <i data-lucide="bookmark" class="w-4 h-4 text-wa-teal dark:text-wa-green shrink-0"></i>
+              <span class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">Auto-Connect Room</span>
+            </div>
+            <button id="leaveRoomBtn" type="button" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline shrink-0">Leave</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Bookmark the same room &amp; PIN on both devices to sync automatically across any network.</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="roomNameInput" type="text" maxlength="20" placeholder="Room name" autocomplete="off" class="col-span-2 min-w-0 w-full text-xs bg-slate-50 dark:bg-wa-inputDark border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-wa-green/50" />
+            <input id="roomPinInput" type="password" maxlength="6" placeholder="PIN (opt)" autocomplete="off" class="col-span-1 min-w-0 w-full text-xs font-mono bg-slate-50 dark:bg-wa-inputDark border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-wa-green/50" />
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="joinRoomBtn" type="submit" class="min-w-0 flex-1 py-2 px-3 rounded-lg bg-wa-teal hover:bg-wa-tealDark text-white text-xs font-semibold transition-colors truncate">
+              Open Room
+            </button>
+            <button id="copyRoomLinkBtn" type="button" title="Copy Bookmarkable Room URL" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium inline-flex items-center gap-1 transition-colors shrink-0">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              Bookmark
+            </button>
+          </div>
+          <div id="activeRoomBadge" class="hidden text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span id="activeRoomText" class="truncate">Room active</span>
+            <span id="activeRoomRole" class="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-200/70 dark:bg-emerald-800/70 shrink-0">Synced</span>
+          </div>
+        </form>
+
+        <!-- Connected Devices List -->
+        <div class="space-y-2 pb-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Online in Room</span>
+            <span id="connectedCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+          </div>
+          <div id="peersList" class="space-y-2">
+            <div class="text-xs text-slate-500 dark:text-slate-400 text-center py-4 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+              Open the same code or room on your phone to sync live.
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Chat Workspace -->
+    <main class="flex-1 flex flex-col min-w-0 h-full relative">
+
+      <!-- Chat Top Bar -->
+      <header class="h-16 px-3 sm:px-5 bg-slate-50 dark:bg-wa-headerDark border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0 z-10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="openSidebarBtn" type="button" title="Pair Device" class="md:hidden p-2 -ml-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </button>
+          <div id="chatAvatar" class="w-10 h-10 rounded-full bg-wa-teal/15 dark:bg-wa-green/20 text-wa-teal dark:text-wa-green flex items-center justify-center shrink-0">
+            <i data-lucide="laptop-minimal" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="chatTitle" class="font-semibold text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate">Room Ready</h2>
+            <p id="chatSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Messages &amp; files sync across any network</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="autoDownloadToggleBtn" type="button" title="Auto-download incoming files" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-wa-inputDark text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+            <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Auto-save</span>
+            <span id="autoDownloadDot" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500"></span>
+          </button>
+          <button id="soundToggleBtn" type="button" title="Toggle Notification Sound" class="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <button id="clearChatBtn" type="button" title="Clear Chat" class="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Drag & Drop Overlay -->
+      <div id="dropOverlay" class="hidden absolute inset-0 z-40 bg-wa-teal/90 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 pointer-events-none">
+        <div class="w-20 h-20 rounded-2xl border-2 border-dashed border-white/80 flex items-center justify-center mb-4">
+          <i data-lucide="upload-cloud" class="w-10 h-10"></i>
+        </div>
+        <p class="text-xl font-semibold">Drop files to send instantly</p>
+        <p class="text-sm text-emerald-100 mt-1">Photos, PDFs, videos, or any document</p>
       </div>
 
-      <button class="btn btn-secondary" onclick="autoRoute()" style="margin-top: 20px;">Exit Admin</button>
+      <!-- Messages Stream -->
+      <section id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll chat-wallpaper px-3 sm:px-6 lg:px-12 py-4 space-y-2.5">
+        <!-- Empty / Welcome Pill -->
+        <div id="welcomeNotice" class="max-w-md mx-auto my-6 text-center space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-wa-headerDark/90 text-xs font-medium text-slate-600 dark:text-slate-300 shadow-sm">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-wa-teal dark:text-wa-green"></i>
+            Works Across Wi-Fi &amp; Mobile Data • 24h Auto-Cleanup
+          </div>
+          <div class="bg-white/95 dark:bg-wa-headerDark/95 rounded-2xl p-4 shadow-sm border border-slate-200/60 dark:border-slate-700/60 text-left space-y-2">
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">Quick Start:</p>
+            <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal list-inside">
+              <li>Scan the <strong>QR code</strong>, type the <strong>6-character code</strong>, or open a bookmarkable <strong>Auto-Connect Room</strong>.</li>
+              <li>Send text, voice notes, camera snaps, pasted screenshots (<kbd class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-mono text-[10px]">Ctrl+V</kbd>), or drop files.</li>
+              <li>Messages stay synced even when your phone screen is locked.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Typing Indicator -->
+      <div id="typingBanner" class="hidden px-4 sm:px-6 py-1 bg-wa-bgLight dark:bg-wa-bgDark text-xs text-wa-teal dark:text-wa-green font-medium">
+        <span id="typingText">Device is typing...</span>
+      </div>
+
+      <!-- Composer Bar -->
+      <footer class="px-2 sm:px-4 py-2.5 bg-slate-100 dark:bg-wa-headerDark border-t border-slate-200 dark:border-slate-800 shrink-0">
+        <!-- Active Voice Recording Bar -->
+        <div id="recordingBar" class="hidden max-w-4xl mx-auto flex items-center justify-between gap-2 bg-white dark:bg-wa-inputDark border border-rose-200 dark:border-rose-800/70 rounded-2xl px-3.5 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 rec-dot shrink-0"></span>
+            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400 truncate">Recording</span>
+            <span id="recordingTimer" class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-200 shrink-0">0:00</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="cancelVoiceBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+              Cancel
+            </button>
+            <button id="sendVoiceBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wa-green hover:bg-wa-teal text-white text-xs font-semibold transition-colors">
+              <i data-lucide="send-horizontal" class="w-3.5 h-3.5"></i>
+              Send
+            </button>
+          </div>
+        </div>
+
+        <!-- Standard Text & Attachment Bar -->
+        <div id="composerBar" class="max-w-4xl mx-auto flex items-end gap-1 sm:gap-2 min-w-0">
+          <!-- File Inputs (Hidden) -->
+          <input id="fileInput" type="file" multiple class="hidden" />
+          <input id="mediaInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <!-- Attach Document Button -->
+          <button id="attachFileBtn" type="button" title="Send Files (Any Type)" class="p-2 sm:p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+            <i data-lucide="paperclip" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Attach Photo/Video Button -->
+          <button id="attachMediaBtn" type="button" title="Send Photos or Videos" class="p-2 sm:p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+            <i data-lucide="image" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Direct Camera Button -->
+          <button id="cameraCaptureBtn" type="button" title="Take Photo with Camera" class="p-2 sm:p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Message Input -->
+          <div class="min-w-0 flex-1 bg-white dark:bg-wa-inputDark rounded-2xl border border-slate-200 dark:border-slate-700 px-3 py-2 flex items-center">
+            <textarea id="messageInput" rows="1" placeholder="Type a message..." class="min-w-0 w-full resize-none bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none max-h-32 leading-5"></textarea>
+          </div>
+
+          <!-- Voice Note Button -->
+          <button id="voiceRecordBtn" type="button" title="Record Voice Note" class="p-2 sm:p-2.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Send Button -->
+          <button id="sendBtn" type="button" title="Send Message" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-wa-green hover:bg-wa-teal text-white flex items-center justify-center shadow-sm transition-colors shrink-0">
+            <i data-lucide="send-horizontal" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-4xl flex items-center justify-between text-white mb-3 gap-2">
+      <span id="lightboxTitle" class="text-sm font-medium truncate">Image Preview</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="lightboxDownload" href="#" target="_blank" rel="noopener noreferrer" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-wa-green hover:bg-wa-teal text-xs font-semibold text-white">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Download
+        </a>
+        <button id="closeLightboxBtn" type="button" class="p-2 rounded-full hover:bg-white/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <img id="lightboxImg" src="" alt="Preview" class="max-w-full max-h-[82vh] rounded-lg object-contain" />
+  </div>
+
+  <!-- Clear Chat Confirm Modal -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-wa-headerDark rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+      <h3 class="text-base font-semibold text-slate-900 dark:text-white">Clear conversation?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">This deletes all messages in this room on both your laptop and phone.</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelClearBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">Cancel</button>
+        <button id="confirmClearBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Clear</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  // ==========================================
-  // BRAND NEW APPS SCRIPT URL HERE
-  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxKwF13TVYU5BcA4sHdOJMWe8Mf9L_Jpn-ltc6FPQjKS2_ntkiCA1o_wQktk4Al_gb2/exec';
-  // ==========================================
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg transition-opacity max-w-[90vw] truncate"></div>
 
-  let agentCountdownIntervals = [];
+  <script>
+    (function () {
+      'use strict';
 
-  window.onload = () => {
-    const now = new Date();
-    let m = (now.getMonth() + 1).toString().padStart(2, '0');
-    document.getElementById('monthPicker').value = `${now.getFullYear()}-${m}`;
-    document.getElementById('historyDate').value = `${now.getFullYear()}-${m}-${now.getDate().toString().padStart(2,'0')}`;
-    autoRoute();
-  };
+      // =========================================================================
+      // PASTE YOUR FREE SUPABASE & CLOUDINARY KEYS BELOW BEFORE PUSHING TO GITHUB
+      // =========================================================================
+      const CONFIG = {
+        SUPABASE_URL: 'https://kmaqgwxrydepwjwxjiqy.supabase.co',
+        SUPABASE_ANON_KEY: 'sb_publishable_YBbvMhZAbDHiR_4zhbgVqg_6TL8-BCz',
+        CLOUDINARY_CLOUD_NAME: 'jbw6dfb7',
+        CLOUDINARY_UPLOAD_PRESET: 'quickdrop_unsigned',
+        AUTO_CLEANUP_HOURS: 24
+      };
 
-  function showToast(msg, type = 'success') {
-    const toast = document.getElementById("toast");
-    toast.innerText = msg; toast.className = `show ${type}`;
-    setTimeout(() => { toast.className = toast.className.replace(`show ${type}`, ""); }, 4000);
-  }
+      const TABLE_NAME = 'quickdrop_messages';
 
-  function format12Hour(isoString) {
-      if(!isoString) return "--:--";
-      return new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-  }
+      const state = {
+        client: null,
+        channel: null,
+        senderId: '',
+        myCode: '',
+        activeRoomId: '',
+        activeRoomLabel: '',
+        activeRoom: null, // { name, pin } when in Personal Auto-Connect Room
+        deviceName: '',
+        onlineDevices: new Map(), // senderId -> { name, joinedAt }
+        renderedIds: new Set(),
+        realtimeSubscribed: false,
+        pollInterval: null,
+        soundEnabled: true,
+        autoDownload: false,
+        darkMode: false,
+        typingTimeout: null,
+        remoteTypingTimeout: null,
+        audioCtx: null,
+        recorder: null,
+        recordStream: null,
+        recordChunks: [],
+        recordStartTs: 0,
+        recordTimerInterval: null,
+        recordCancelled: false
+      };
 
-  async function callBackend(action, payload, callback) {
-    try {
-      const response = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action, payload }) });
-      const data = await response.json();
-      callback(data);
-    } catch (error) { 
-      showToast("Network Error.", "error"); 
-    }
-  }
+      // DOM elements
+      const el = {
+        sidebar: document.getElementById('sidebar'),
+        openSidebarBtn: document.getElementById('openSidebarBtn'),
+        closeSidebarBtn: document.getElementById('closeSidebarBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        peerStatusBadge: document.getElementById('peerStatusBadge'),
+        deviceNameInput: document.getElementById('deviceNameInput'),
+        reconnectPeerBtn: document.getElementById('reconnectPeerBtn'),
+        newCodeBtn: document.getElementById('newCodeBtn'),
+        qrContainer: document.getElementById('qrContainer'),
+        myCodeDisplay: document.getElementById('myCodeDisplay'),
+        copyCodeBtn: document.getElementById('copyCodeBtn'),
+        copyLinkBtn: document.getElementById('copyLinkBtn'),
+        connectForm: document.getElementById('connectForm'),
+        remoteCodeInput: document.getElementById('remoteCodeInput'),
+        connectBtn: document.getElementById('connectBtn'),
+        personalRoomForm: document.getElementById('personalRoomForm'),
+        roomNameInput: document.getElementById('roomNameInput'),
+        roomPinInput: document.getElementById('roomPinInput'),
+        joinRoomBtn: document.getElementById('joinRoomBtn'),
+        copyRoomLinkBtn: document.getElementById('copyRoomLinkBtn'),
+        leaveRoomBtn: document.getElementById('leaveRoomBtn'),
+        activeRoomBadge: document.getElementById('activeRoomBadge'),
+        activeRoomText: document.getElementById('activeRoomText'),
+        activeRoomRole: document.getElementById('activeRoomRole'),
+        connectedCount: document.getElementById('connectedCount'),
+        peersList: document.getElementById('peersList'),
+        chatTitle: document.getElementById('chatTitle'),
+        chatSubtitle: document.getElementById('chatSubtitle'),
+        autoDownloadToggleBtn: document.getElementById('autoDownloadToggleBtn'),
+        autoDownloadDot: document.getElementById('autoDownloadDot'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        clearChatBtn: document.getElementById('clearChatBtn'),
+        clearModal: document.getElementById('clearModal'),
+        cancelClearBtn: document.getElementById('cancelClearBtn'),
+        confirmClearBtn: document.getElementById('confirmClearBtn'),
+        dropOverlay: document.getElementById('dropOverlay'),
+        messagesContainer: document.getElementById('messagesContainer'),
+        welcomeNotice: document.getElementById('welcomeNotice'),
+        typingBanner: document.getElementById('typingBanner'),
+        typingText: document.getElementById('typingText'),
+        composerBar: document.getElementById('composerBar'),
+        recordingBar: document.getElementById('recordingBar'),
+        recordingTimer: document.getElementById('recordingTimer'),
+        cancelVoiceBtn: document.getElementById('cancelVoiceBtn'),
+        sendVoiceBtn: document.getElementById('sendVoiceBtn'),
+        fileInput: document.getElementById('fileInput'),
+        mediaInput: document.getElementById('mediaInput'),
+        cameraInput: document.getElementById('cameraInput'),
+        attachFileBtn: document.getElementById('attachFileBtn'),
+        attachMediaBtn: document.getElementById('attachMediaBtn'),
+        cameraCaptureBtn: document.getElementById('cameraCaptureBtn'),
+        voiceRecordBtn: document.getElementById('voiceRecordBtn'),
+        messageInput: document.getElementById('messageInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        lightboxModal: document.getElementById('lightboxModal'),
+        lightboxImg: document.getElementById('lightboxImg'),
+        lightboxTitle: document.getElementById('lightboxTitle'),
+        lightboxDownload: document.getElementById('lightboxDownload'),
+        closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+        toast: document.getElementById('toast')
+      };
 
-  function navTo(screenId) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(screenId).classList.add('active');
-  }
-
-  function autoRoute() {
-    if(localStorage.getItem('agentIMD')) {
-      navTo('dashboardScreen');
-      setupProfile(); loadAgentDashboard();
-    } else {
-      navTo('loginScreen');
-    }
-  }
-
-  function setupProfile() {
-    const name = localStorage.getItem('agentName');
-    const hr = new Date().getHours();
-    let greet = hr < 12 ? 'Good Morning' : (hr < 17 ? 'Good Afternoon' : 'Good Evening');
-    
-    document.getElementById('greetText').innerText = greet;
-    document.getElementById('profileAvatar').innerText = name ? name.charAt(0).toUpperCase() : 'A';
-    document.getElementById('subGreetName').innerText = name;
-    document.getElementById('subGreetIMD').innerText = `IMD: ${localStorage.getItem('agentIMD')} | ${localStorage.getItem('agentCluster') || ''}`;
-  }
-
-  function logout() { 
-    const btn = document.getElementById('logoutBtn');
-    btn.classList.add('loading');
-    setTimeout(() => { localStorage.clear(); btn.classList.remove('loading'); autoRoute(); }, 800);
-  }
-
-  function loginAgent() {
-    const imd = document.getElementById('loginIMD').value.trim();
-    const btn = document.getElementById('loginBtn');
-    const err = document.getElementById('loginError');
-    err.style.display = 'none';
-
-    if(!imd) { err.style.display = 'block'; return; }
-    
-    btn.classList.add('loading'); btn.disabled = true;
-    
-    callBackend('validateAgent', {imd}, (agent) => {
-      btn.classList.remove('loading'); btn.disabled = false;
-      if(agent && !agent.error) {
-        localStorage.setItem('agentIMD', agent.imd);
-        localStorage.setItem('agentName', agent.name);
-        localStorage.setItem('agentCluster', agent.cluster);
-        autoRoute();
-      } else { 
-        err.style.display = 'block'; 
+      // Inject dynamic PWA Manifest
+      function injectPwaManifest() {
+        try {
+          const manifest = {
+            name: 'QuickDrop Messenger',
+            short_name: 'QuickDrop',
+            description: 'Instant Laptop to Phone Cloud Sync Messenger & File Sharing',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#ffffff',
+            theme_color: '#008069',
+            icons: [
+              {
+                src: document.getElementById('appIconLink').href,
+                sizes: '192x192',
+                type: 'image/svg+xml'
+              }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {}
       }
-    });
-  }
 
-  // --- AGENT DASHBOARD LOGIC ---
-  function loadAgentDashboard() {
-    agentCountdownIntervals.forEach(clearInterval); 
-    agentCountdownIntervals = [];
-    document.getElementById('agentMeetingsContainer').innerHTML = '<div class="card"><div class="status-badge status-inactive">Checking Meetings...</div></div>';
-    
-    const month = document.getElementById('monthPicker').value;
-    callBackend('getAgentDashboard', {imd: localStorage.getItem('agentIMD'), month: month}, (data) => {
-      if(data.error) { showToast(data.message || "System error", "error"); return; }
-      renderAgentMeetings(data.todayMeetings, data.todayAttendances);
-      renderStats(data.stats);
-    });
-  }
-
-  function renderAgentMeetings(meetings, attendances) {
-      const container = document.getElementById('agentMeetingsContainer');
-      container.innerHTML = '';
-
-      if (!meetings || meetings.length === 0) {
-          container.innerHTML = '<div class="card" style="text-align:center; padding: 30px;"><div class="status-badge status-inactive" style="margin:0;">No Meetings Scheduled Today</div></div>';
-          return;
-      }
-
-      meetings.forEach((m, index) => {
-          let att = attendances[m.id]; 
-          let cardHtml = `<div class="card">`;
-          
-          if (m.status === 'Open' && !att) {
-              cardHtml += `
-                <div class="status-badge status-active">Session Open</div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
-                <div class="timer-container" style="display:block;">
-                   <div class="timer-label">Time to Check-In</div>
-                   <div class="timer-text" id="timer_${index}">15:00</div>
-                </div>
-                <button class="btn btn-primary" style="margin-top:15px;" onclick="agentAction('markCheckIn', '${m.id}', this)"><span>Check In</span><div class="spinner"></div></button>
-              `;
-              startAgentTimer(index, m.expiryTime);
-          } 
-          else if (att && !att.checkOut) {
-              let badgeState = m.status === 'Open' ? 'status-warning' : 'status-danger';
-              let badgeLabel = m.status === 'Open' ? 'Checked In' : 'Meeting Closed - Pending Check-Out';
-              cardHtml += `
-                <div class="status-badge ${badgeState}">${badgeLabel}</div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
-                <div class="time-display" style="display:flex;">
-                   <div class="time-block"><span class="time-label">Check-In</span><span class="time-value">${format12Hour(att.checkIn)}</span></div>
-                </div>
-                <button class="btn btn-danger" style="margin-top:15px;" onclick="agentAction('markCheckOut', '${m.id}', this)"><span>Complete Check Out</span><div class="spinner"></div></button>
-              `;
-          }
-          else if (att && att.checkOut) {
-              cardHtml += `
-                <div class="status-badge status-complete">Full Attendance Marked</div>
-                <h3 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
-                <div class="time-display" style="display:flex;">
-                   <div class="time-block"><span class="time-label">Check-In</span><span class="time-value">${format12Hour(att.checkIn)}</span></div>
-                   <div class="time-block" style="text-align: right;"><span class="time-label">Check-Out</span><span class="time-value">${format12Hour(att.checkOut)}</span></div>
-                </div>
-              `;
-          } 
-          else {
-              cardHtml += `
-                <div class="status-badge status-inactive">Session Closed</div>
-                <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary);">${m.type}</h3>
-              `;
-          }
-          
-          cardHtml += `</div>`;
-          container.innerHTML += cardHtml;
-      });
-  }
-
-  function startAgentTimer(elementIdSuffix, expiryTimestamp) {
-      let interval = setInterval(() => {
-          let el = document.getElementById(`timer_${elementIdSuffix}`);
-          if(!el) return;
-          let distance = expiryTimestamp - new Date().getTime();
-          if (distance <= 0) {
-              clearInterval(interval);
-              el.innerText = "00:00"; 
-              loadAgentDashboard(); 
-          } else {
-              let min = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-              let sec = Math.floor((distance % (1000 * 60)) / 1000);
-              el.innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
-          }
-      }, 1000);
-      agentCountdownIntervals.push(interval);
-  }
-
-  function agentAction(endpoint, meetingId, btn) {
-    btn.classList.add('loading'); btn.disabled = true;
-    callBackend(endpoint, { imd: localStorage.getItem('agentIMD'), meetingId: meetingId }, (res) => {
-        if(res.status === 'success') showToast(res.message);
-        else showToast(res.message, "error");
-        loadAgentDashboard();
-    });
-  }
-
-  function renderStats(stats) {
-    if(!stats) return;
-    const container = document.getElementById('statsContainer');
-    container.innerHTML = ''; 
-    for(const [type, data] of Object.entries(stats)) {
-      const percent = data.scheduled > 0 ? Math.round((data.attended / data.scheduled) * 100) : 0;
-      container.innerHTML += `
-        <div class="stat-card">
-          <div class="stat-title">${type}</div>
-          <div class="stat-numbers"><span>Fully Attended: <strong style="color:var(--primary)">${data.attended} / ${data.scheduled}</strong></span><span style="color:var(--secondary)"><strong>${percent}%</strong></span></div>
-          <div class="progress-bar"><div class="progress-fill" style="width: ${percent}%"></div></div>
-        </div>`;
-    }
-  }
-
-  // --- ADMIN LOGIC ---
-  function verifyAdminPin() {
-    const pin = document.getElementById('adminPinInput').value;
-    const btn = document.getElementById('pinBtn');
-    if(!pin) return;
-    btn.classList.add('loading'); btn.disabled = true;
-    callBackend('verifyAdmin', {pin: pin}, (isValid) => {
-      btn.classList.remove('loading'); btn.disabled = false;
-      if(isValid) { document.getElementById('adminPinInput').value = ''; navTo('adminDashboardScreen'); fetchAdminMeetings(); } 
-      else { showToast("Invalid PIN", "error"); }
-    });
-  }
-
-  function switchAdminTab(tabId, btnElement) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    btnElement.classList.add('active');
-    document.getElementById('tab-' + tabId).classList.add('active');
-  }
-
-  function renderAdminMeetings(meetings) {
-      let html = '';
-      if(!meetings || meetings.length === 0) { 
-          html = '<div class="meeting-row-card">No meetings opened today.</div>'; 
-      } else {
-          meetings.forEach(m => {
-              let statusColor = m.status === 'Open' ? 'var(--success)' : 'var(--danger)';
-              html += `
-                <div class="meeting-row-card">
-                   <div class="meeting-row-header">
-                      <span>${m.type}</span>
-                      <span style="color:${statusColor}; font-size:0.8rem;">${m.status}</span>
-                   </div>
-                   <div style="font-size: 0.8rem; color: var(--text-light);">Opened: ${format12Hour(m.startTime)}</div>
-                   <div class="meeting-row-actions">
-                      ${m.status === 'Open' 
-                        ? `<button class="btn btn-danger btn-small" onclick="adminAction('Force-Close', null, '${m.id}', this)"><span>Force Close</span><div class="spinner"></div></button>`
-                        : `<button class="btn btn-warning btn-small" onclick="adminAction('Re-Open', null, '${m.id}', this)"><span>Re-Open (15m)</span><div class="spinner"></div></button>`
-                      }
-                   </div>
-                </div>`;
-          });
-      }
-      document.getElementById('adminMasterList').innerHTML = html;
-  }
-
-  function fetchAdminMeetings() {
-      document.getElementById('adminMasterList').innerHTML = 'Loading...';
-      callBackend('getAdminDashboard', {}, (meetings) => {
-          renderAdminMeetings(meetings);
-      });
-  }
-
-  function adminAction(actionType, typeStr, meetingId, btnElem) {
-    let payload = { actionType: actionType };
-    if(typeStr) payload.type = typeStr;
-    if(meetingId) payload.meetingId = meetingId;
-    if(actionType === 'Open') payload.type = document.getElementById('meetingTypeSelect').value;
-
-    if (btnElem) {
-        btnElem.classList.add('loading');
-        btnElem.disabled = true;
-    }
-
-    callBackend('adminMeetingAction', payload, (res) => {
-        showToast(res.message, res.success ? 'success' : 'error');
-        if(btnElem) {
-            btnElem.classList.remove('loading');
-            btnElem.disabled = false;
+      // Safe localStorage helpers
+      function storageGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
         }
-        if (res.meetings) {
-            renderAdminMeetings(res.meetings);
+      }
+      function storageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function generateCode(len = 6) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      function simpleHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36).toUpperCase();
+      }
+
+      function computeRoomId(roomName, pin) {
+        const cleanRoom = roomName.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const cleanPin = (pin || '').trim();
+        return 'ROOM-' + cleanRoom.slice(0, 12) + '-' + simpleHash(cleanRoom + '::' + cleanPin);
+      }
+
+      function detectDefaultDeviceName() {
+        const ua = navigator.userAgent || '';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/Android/i.test(ua)) return 'Android Phone';
+        if (/Macintosh|Mac OS X/i.test(ua)) return 'MacBook / Mac';
+        if (/Windows/i.test(ua)) return 'Windows PC';
+        if (/Linux/i.test(ua)) return 'Linux Laptop';
+        return 'My Device';
+      }
+
+      function formatTime(dateInput) {
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let i = 0;
+        let val = bytes;
+        while (val >= 1024 && i < units.length - 1) {
+          val /= 1024;
+          i++;
+        }
+        return (i === 0 ? val : val.toFixed(1)) + ' ' + units[i];
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function linkify(text) {
+        const safe = escapeHtml(text);
+        return safe.replace(
+          /(https?:\/\/[^\s<]+)/g,
+          '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline text-sky-700 dark:text-sky-300 break-all">$1</a>'
+        );
+      }
+
+      // Build Cloudinary force-download URL when applicable
+      function getDownloadUrl(url) {
+        if (!url) return '#';
+        if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('/fl_attachment/')) {
+          return url.replace('/upload/', '/upload/fl_attachment/');
+        }
+        return url;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      function copyToClipboard(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(label || 'Copied!');
+          }).catch(() => fallbackCopy(text, label));
         } else {
-            fetchAdminMeetings();
+          fallbackCopy(text, label);
         }
-    });
-  }
-
-  function buildMultiMeetingReports(meetingsData, containerId) {
-      const container = document.getElementById(containerId);
-      if(!meetingsData || meetingsData.length === 0) {
-          container.innerHTML = '<div class="card">No meeting data available for this date.</div>'; return;
       }
-      
-      let html = '';
-      meetingsData.forEach((m, mIdx) => {
-          let pct = m.totalBase > 0 ? Math.round((m.totalAttended/m.totalBase)*100) : 0;
-          
-          let card = `
-            <div class="report-meeting-card">
-              <div class="report-meeting-header">
-                 <span>${m.type} (${format12Hour(m.startTime)})</span>
-                 <span>${m.totalAttended}/${m.totalBase} (${pct}%)</span>
-              </div>
-              <div style="overflow-x:auto;">
-                 <table class="data-table">
-                   <thead><tr><th>Manager</th><th>Attended</th><th>Base</th><th>%</th></tr></thead>
-                   <tbody>
-          `;
-          
-          if(m.managers && m.managers.length > 0) {
-              m.managers.forEach((mgr, idx) => {
-                  let mPct = mgr.base > 0 ? Math.round((mgr.attended/mgr.base)*100) : 0;
-                  let drillId = `${containerId}_m${mIdx}_d${idx}`;
-                  
-                  card += `<tr class="mgr-row" onclick="toggleDrilldown('${drillId}')">
-                             <td><strong>${mgr.name} ▾</strong></td><td>${mgr.attended}</td><td>${mgr.base}</td><td><strong>${mPct}%</strong></td>
-                           </tr>`;
-                  
-                  if(mgr.agents && mgr.agents.length > 0) {
-                      let inner = `<table class="inner-table"><tr><th>Agent</th><th>In</th><th>Out</th></tr>`;
-                      mgr.agents.forEach(a => {
-                          let statusTag = a.checkOut ? '' : '<span style="color:var(--warning); font-size:0.7rem; font-weight:bold;"> (Pending Checkout)</span>';
-                          inner += `<tr><td>${a.name} <span style="color:#a0aec0;font-size:0.7rem;">(${a.imd})</span><br>${statusTag}</td>
-                                    <td style="color:var(--success)">${format12Hour(a.checkIn)}</td>
-                                    <td style="color:var(--danger)">${a.checkOut ? format12Hour(a.checkOut) : '--:--'}</td></tr>`;
-                      });
-                      inner += `</table>`;
-                      card += `<tr id="${drillId}" class="drilldown-row"><td colspan="4">${inner}</td></tr>`;
-                  }
-              });
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label || 'Copied!');
+        } catch (e) {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function playChime(type) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audioCtx) state.audioCtx = new AudioCtx();
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          const now = state.audioCtx.currentTime;
+          if (type === 'in') {
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
           } else {
-              card += `<tr><td colspan="4">No attendances yet.</td></tr>`;
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.06);
           }
-          
-          card += `</tbody></table></div></div>`;
-          html += card;
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (e) {}
+      }
+
+      function getJoinUrl() {
+        const isWebUrl = /^https?:\/\//i.test(window.location.href);
+        if (isWebUrl) {
+          const base = window.location.origin + window.location.pathname;
+          if (state.activeRoom) {
+            let url = base + '?room=' + encodeURIComponent(state.activeRoom.name);
+            if (state.activeRoom.pin) url += '&pin=' + encodeURIComponent(state.activeRoom.pin);
+            return url;
+          }
+          return base + '?join=' + encodeURIComponent(state.myCode);
+        }
+        return state.activeRoom ? state.activeRoom.name : state.myCode;
+      }
+
+      function renderQRCode() {
+        el.myCodeDisplay.textContent = state.myCode;
+        el.qrContainer.innerHTML = '';
+        const qrValue = getJoinUrl();
+        try {
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(el.qrContainer, {
+              text: qrValue,
+              width: 144,
+              height: 144,
+              colorDark: '#0f172a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            el.qrContainer.innerHTML = '<div class="text-xs text-slate-400 p-4">QR unavailable offline</div>';
+          }
+        } catch (e) {
+          el.qrContainer.innerHTML = '<div class="text-xs text-slate-400 p-4">Code: ' + escapeHtml(state.myCode) + '</div>';
+        }
+      }
+
+      function setStatus(status, text) {
+        const styles = {
+          ready: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+          connecting: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+          error: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+        };
+        const dots = {
+          ready: 'bg-emerald-500',
+          connecting: 'bg-amber-500',
+          error: 'bg-rose-500'
+        };
+        el.peerStatusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ' + (styles[status] || styles.connecting);
+        el.peerStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + (dots[status] || dots.connecting) + '"></span>' + escapeHtml(text);
+      }
+
+      function updateAutoDownloadUI() {
+        if (state.autoDownload) {
+          el.autoDownloadDot.className = 'w-2 h-2 rounded-full bg-wa-green';
+          el.autoDownloadToggleBtn.classList.add('border-wa-green/60', 'text-wa-teal', 'dark:text-wa-green');
+        } else {
+          el.autoDownloadDot.className = 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-500';
+          el.autoDownloadToggleBtn.classList.remove('border-wa-green/60', 'text-wa-teal', 'dark:text-wa-green');
+        }
+      }
+
+      function updateRoomUI() {
+        if (state.activeRoom) {
+          el.activeRoomBadge.classList.remove('hidden');
+          el.leaveRoomBtn.classList.remove('hidden');
+          el.activeRoomText.textContent = 'Room: ' + state.activeRoom.name + (state.activeRoom.pin ? ' (PIN)' : '');
+          el.activeRoomRole.textContent = 'Synced';
+        } else {
+          el.activeRoomBadge.classList.add('hidden');
+          el.leaveRoomBtn.classList.add('hidden');
+        }
+        renderQRCode();
+        updatePresenceUI();
+      }
+
+      function updatePresenceUI() {
+        const others = Array.from(state.onlineDevices.entries())
+          .filter(([id]) => id !== state.senderId)
+          .map(([id, info]) => ({ id, name: info.name || 'Device' }));
+
+        el.connectedCount.textContent = String(others.length);
+
+        if (others.length === 0) {
+          el.chatTitle.textContent = state.activeRoom
+            ? ('Room: ' + state.activeRoom.name)
+            : ('Code: ' + state.myCode);
+          el.chatSubtitle.textContent = 'Cloud sync ready — send anytime, even if other device is closed';
+          el.peersList.innerHTML =
+            '<div class="text-xs text-slate-500 dark:text-slate-400 text-center py-4 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">' +
+              'No other device open right now. Messages sent here will sync automatically when you open this room on your phone.' +
+            '</div>';
+          return;
+        }
+
+        if (others.length === 1) {
+          el.chatTitle.textContent = others[0].name;
+          el.chatSubtitle.textContent = 'Online now • ' + (state.activeRoom ? state.activeRoom.name : state.myCode);
+        } else {
+          el.chatTitle.textContent = others.length + ' Devices Online';
+          el.chatSubtitle.textContent = others.map(d => d.name).join(', ');
+        }
+
+        el.peersList.innerHTML = others.map(item =>
+          '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-wa-headerDark border border-slate-200 dark:border-slate-700">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<div class="w-8 h-8 rounded-full bg-wa-teal/15 text-wa-teal dark:text-wa-green flex items-center justify-center shrink-0">' +
+                '<i data-lucide="smartphone" class="w-4 h-4"></i>' +
+              '</div>' +
+              '<div class="min-w-0">' +
+                '<p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">' + escapeHtml(item.name) + '</p>' +
+                '<p class="text-[11px] text-emerald-600 dark:text-emerald-400">Online • Cloud Sync</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>' +
+          '</div>'
+        ).join('');
+        lucide.createIcons();
+      }
+
+      // Initialize Supabase Client
+      function initSupabaseClient() {
+        if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) {
+          setStatus('error', 'Add Keys');
+          return false;
+        }
+        if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+          setStatus('error', 'Offline');
+          return false;
+        }
+        try {
+          state.client = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+          return true;
+        } catch (e) {
+          setStatus('error', 'Config Error');
+          return false;
+        }
+      }
+
+      // Connect to a Room (load history + 24h cleanup + subscribe to Realtime)
+      async function joinRoomChannel(roomId, label) {
+        state.activeRoomId = roomId;
+        state.activeRoomLabel = label;
+        state.onlineDevices.clear();
+        clearMessagesUI();
+        updateRoomUI();
+
+        if (!state.client) {
+          if (!initSupabaseClient()) return;
+        }
+
+        if (state.channel) {
+          try { await state.client.removeChannel(state.channel); } catch (e) {}
+          state.channel = null;
+        }
+        state.realtimeSubscribed = false;
+        clearInterval(state.pollInterval);
+        state.pollInterval = null;
+
+        setStatus('connecting', 'Syncing...');
+
+        // 1. Optional 24-hour auto-cleanup for this room
+        if (CONFIG.AUTO_CLEANUP_HOURS > 0) {
+          try {
+            const cutoff = new Date(Date.now() - CONFIG.AUTO_CLEANUP_HOURS * 3600 * 1000).toISOString();
+            await state.client
+              .from(TABLE_NAME)
+              .delete()
+              .eq('room_id', roomId)
+              .lt('created_at', cutoff);
+          } catch (e) {}
+        }
+
+        // 2. Load recent messages in this room over HTTPS
+        try {
+          const { data, error } = await state.client
+            .from(TABLE_NAME)
+            .select('*')
+            .eq('room_id', roomId)
+            .order('created_at', { ascending: true })
+            .limit(100);
+
+          if (error) {
+            setStatus('error', 'DB Error');
+            showToast('Supabase error: ' + (error.message || 'check table setup'));
+            return;
+          }
+          setStatus('ready', 'Synced');
+          if (data && data.length) {
+            data.forEach(row => renderServerRow(row, false));
+          }
+        } catch (e) {
+          setStatus('error', 'Sync Error');
+          return;
+        }
+
+        // Start lightweight HTTPS fallback polling whenever WebSocket Realtime isn't connected
+        state.pollInterval = setInterval(() => {
+          if (!state.realtimeSubscribed && document.visibilityState === 'visible') {
+            pollNewMessages();
+          }
+        }, 2500);
+
+        // 3. Subscribe to live Postgres changes, Presence, and Typing broadcast
+        const channel = state.client.channel('qd-' + roomId, {
+          config: { presence: { key: state.senderId } }
+        });
+
+        channel
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: TABLE_NAME, filter: 'room_id=eq.' + roomId },
+            (payload) => {
+              if (payload && payload.new) {
+                const isIncoming = payload.new.sender_id !== state.senderId;
+                renderServerRow(payload.new, isIncoming);
+              }
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: 'DELETE', schema: 'public', table: TABLE_NAME, filter: 'room_id=eq.' + roomId },
+            () => {
+              // If room was cleared from another device, sync clear
+              refreshRoomMessages();
+            }
+          )
+          .on('broadcast', { event: 'typing' }, ({ payload }) => {
+            if (payload && payload.senderId !== state.senderId) {
+              showRemoteTyping((payload.name || 'Device') + ' is typing...');
+            }
+          })
+          .on('presence', { event: 'sync' }, () => {
+            state.onlineDevices.clear();
+            const pres = channel.presenceState();
+            Object.keys(pres).forEach((key) => {
+              const entries = pres[key];
+              if (entries && entries.length) {
+                state.onlineDevices.set(key, entries[entries.length - 1]);
+              }
+            });
+            updatePresenceUI();
+          })
+          .subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              state.realtimeSubscribed = true;
+              setStatus('ready', 'Live');
+              try {
+                await channel.track({ name: state.deviceName, joinedAt: Date.now() });
+              } catch (e) {}
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              state.realtimeSubscribed = false;
+            }
+          });
+
+        state.channel = channel;
+      }
+
+      async function pollNewMessages() {
+        if (!state.client || !state.activeRoomId) return;
+        try {
+          const { data, error } = await state.client
+            .from(TABLE_NAME)
+            .select('*')
+            .eq('room_id', state.activeRoomId)
+            .order('created_at', { ascending: true })
+            .limit(100);
+          if (error || !data) return;
+          if (data.length === 0 && state.renderedIds.size > 0) {
+            clearMessagesUI();
+            return;
+          }
+          data.forEach(row => {
+            if (!state.renderedIds.has(row.id)) {
+              const isIncoming = row.sender_id !== state.senderId;
+              renderServerRow(row, isIncoming);
+            }
+          });
+        } catch (e) {}
+      }
+
+      async function refreshRoomMessages() {
+        if (!state.client || !state.activeRoomId) return;
+        try {
+          const { data } = await state.client
+            .from(TABLE_NAME)
+            .select('*')
+            .eq('room_id', state.activeRoomId)
+            .order('created_at', { ascending: true })
+            .limit(100);
+          clearMessagesUI();
+          if (data && data.length) {
+            data.forEach(row => renderServerRow(row, false));
+          }
+        } catch (e) {}
+      }
+
+      function renderServerRow(row, isLiveIncoming) {
+        if (!row || !row.id || state.renderedIds.has(row.id)) return;
+        state.renderedIds.add(row.id);
+
+        const isOut = row.sender_id === state.senderId;
+        const time = row.created_at ? new Date(row.created_at) : new Date();
+
+        if (row.msg_type === 'file') {
+          const bubble = renderFileBubble({
+            direction: isOut ? 'out' : 'in',
+            sender: row.sender_name || 'Device',
+            name: row.file_name || 'file',
+            size: row.file_size || 0,
+            mime: row.file_mime || 'application/octet-stream',
+            time,
+            progress: 100
+          });
+          finalizeFileBubble(bubble, {
+            name: row.file_name || 'file',
+            mime: row.file_mime || 'application/octet-stream',
+            url: row.file_url
+          });
+          if (isLiveIncoming) {
+            hideRemoteTyping();
+            playChime('in');
+            if (state.autoDownload && row.file_url) {
+              triggerAutoDownload(getDownloadUrl(row.file_url), row.file_name);
+              showToast('Auto-saved: ' + row.file_name);
+            }
+          }
+        } else {
+          renderTextBubble({
+            direction: isOut ? 'out' : 'in',
+            sender: row.sender_name || 'Device',
+            text: row.body || '',
+            time
+          });
+          if (isLiveIncoming) {
+            hideRemoteTyping();
+            playChime('in');
+          }
+        }
+      }
+
+      function enterPersonalRoom(name, pin) {
+        const cleanName = name.trim();
+        if (!cleanName) {
+          showToast('Enter a room name first');
+          return;
+        }
+        const roomId = computeRoomId(cleanName, pin);
+        state.activeRoom = { name: cleanName, pin: (pin || '').trim() };
+        storageSet('qdrop_room_name', cleanName);
+        storageSet('qdrop_room_pin', (pin || '').trim());
+        el.roomNameInput.value = cleanName;
+        el.roomPinInput.value = (pin || '').trim();
+        joinRoomChannel(roomId, cleanName);
+        closeSidebarMobile();
+      }
+
+      function leavePersonalRoom() {
+        state.activeRoom = null;
+        storageSet('qdrop_room_name', '');
+        storageSet('qdrop_room_pin', '');
+        joinRoomChannel('CODE-' + state.myCode, state.myCode);
+      }
+
+      function connectToCode(rawCode) {
+        const clean = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!clean || clean.length < 4) {
+          showToast('Enter a valid pairing code');
+          return;
+        }
+        state.activeRoom = null;
+        state.myCode = clean;
+        storageSet('qdrop_code', clean);
+        el.remoteCodeInput.value = '';
+        joinRoomChannel('CODE-' + clean, clean);
+        showToast('Joined room ' + clean);
+        closeSidebarMobile();
+      }
+
+      // Send Text Message
+      async function sendMessage() {
+        const text = el.messageInput.value.trim();
+        if (!text) return;
+
+        if (!state.client) {
+          showToast('Add your Supabase keys in index.html first');
+          return;
+        }
+
+        el.messageInput.value = '';
+        autoResizeTextarea();
+
+        try {
+          const { data, error } = await state.client
+            .from(TABLE_NAME)
+            .insert({
+              room_id: state.activeRoomId,
+              sender_id: state.senderId,
+              sender_name: state.deviceName,
+              msg_type: 'text',
+              body: text
+            })
+            .select()
+            .single();
+
+          if (error) {
+            showToast('Send failed: ' + (error.message || 'check Supabase'));
+            return;
+          }
+          if (data) {
+            renderServerRow(data, false);
+            playChime('out');
+          }
+        } catch (e) {
+          showToast('Could not send message');
+        }
+      }
+
+      // Upload File to Cloudinary with live XHR progress bar, then sync via Supabase
+      function uploadToCloudinary(file, onProgress) {
+        return new Promise((resolve, reject) => {
+          if (!CONFIG.CLOUDINARY_CLOUD_NAME || !CONFIG.CLOUDINARY_UPLOAD_PRESET) {
+            reject(new Error('Add your Cloudinary Cloud Name & Upload Preset in index.html'));
+            return;
+          }
+          const url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(CONFIG.CLOUDINARY_CLOUD_NAME) + '/auto/upload';
+          const xhr = new XMLHttpRequest();
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('upload_preset', CONFIG.CLOUDINARY_UPLOAD_PRESET);
+          formData.append('folder', 'quickdrop');
+
+          xhr.open('POST', url, true);
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === 'function') {
+              onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                const res = JSON.parse(xhr.responseText);
+                resolve(res);
+              } catch (err) {
+                reject(new Error('Invalid Cloudinary response'));
+              }
+            } else {
+              reject(new Error('Upload failed (' + xhr.status + ')'));
+            }
+          };
+          xhr.onerror = () => reject(new Error('Network error during file upload'));
+          xhr.send(formData);
+        });
+      }
+
+      async function sendFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+
+        if (!state.client) {
+          showToast('Add your Supabase keys in index.html first');
+          return;
+        }
+        if (!CONFIG.CLOUDINARY_CLOUD_NAME || !CONFIG.CLOUDINARY_UPLOAD_PRESET) {
+          showToast('Add your Cloudinary keys in index.html first');
+          return;
+        }
+
+        for (const file of files) {
+          const tempBubble = renderFileBubble({
+            direction: 'out',
+            sender: state.deviceName,
+            name: file.name,
+            size: file.size,
+            mime: file.type || 'application/octet-stream',
+            time: new Date(),
+            progress: 2
+          });
+
+          try {
+            const uploaded = await uploadToCloudinary(file, (pct) => {
+              updateFileProgress(tempBubble, pct);
+            });
+
+            const { data, error } = await state.client
+              .from(TABLE_NAME)
+              .insert({
+                room_id: state.activeRoomId,
+                sender_id: state.senderId,
+                sender_name: state.deviceName,
+                msg_type: 'file',
+                file_url: uploaded.secure_url,
+                file_name: file.name,
+                file_size: file.size,
+                file_mime: file.type || 'application/octet-stream'
+              })
+              .select()
+              .single();
+
+            if (error) throw new Error(error.message || 'Database insert failed');
+
+            if (data && data.id) state.renderedIds.add(data.id);
+            finalizeFileBubble(tempBubble, {
+              name: file.name,
+              mime: file.type || 'application/octet-stream',
+              url: uploaded.secure_url
+            });
+            playChime('out');
+          } catch (err) {
+            tempBubble.remove();
+            showToast(err.message || 'File upload failed');
+          }
+        }
+      }
+
+      function triggerAutoDownload(url, filename) {
+        try {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.download = filename || 'download';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (e) {}
+      }
+
+      // Typing indicator
+      function showRemoteTyping(text) {
+        el.typingText.textContent = text;
+        el.typingBanner.classList.remove('hidden');
+        clearTimeout(state.remoteTypingTimeout);
+        state.remoteTypingTimeout = setTimeout(hideRemoteTyping, 2200);
+      }
+      function hideRemoteTyping() {
+        el.typingBanner.classList.add('hidden');
+      }
+
+      // Voice Note Recording
+      async function startVoiceRecording() {
+        if (!state.client) {
+          showToast('Add your Supabase & Cloudinary keys in index.html first');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast('Voice recording is not supported in this browser');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recordStream = stream;
+          state.recordChunks = [];
+          state.recordCancelled = false;
+
+          const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+          const recorder = new MediaRecorder(stream, { mimeType: mime });
+          state.recorder = recorder;
+
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) state.recordChunks.push(e.data);
+          };
+
+          recorder.onstop = () => {
+            cleanupRecordingStream();
+            if (state.recordCancelled || !state.recordChunks.length) return;
+            const blob = new Blob(state.recordChunks, { type: mime });
+            const ext = mime.includes('mp4') ? 'm4a' : 'webm';
+            const file = new File([blob], 'VoiceNote_' + Date.now() + '.' + ext, { type: mime });
+            sendFiles([file]);
+          };
+
+          recorder.start();
+          state.recordStartTs = Date.now();
+          el.recordingTimer.textContent = '0:00';
+          el.composerBar.classList.add('hidden');
+          el.recordingBar.classList.remove('hidden');
+
+          clearInterval(state.recordTimerInterval);
+          state.recordTimerInterval = setInterval(() => {
+            const sec = Math.floor((Date.now() - state.recordStartTs) / 1000);
+            const m = Math.floor(sec / 60);
+            const s = String(sec % 60).padStart(2, '0');
+            el.recordingTimer.textContent = m + ':' + s;
+          }, 300);
+        } catch (e) {
+          showToast('Microphone permission denied or unavailable');
+        }
+      }
+
+      function stopVoiceRecording(cancel) {
+        state.recordCancelled = !!cancel;
+        clearInterval(state.recordTimerInterval);
+        el.recordingBar.classList.add('hidden');
+        el.composerBar.classList.remove('hidden');
+        if (state.recorder && state.recorder.state !== 'inactive') {
+          try { state.recorder.stop(); } catch (e) { cleanupRecordingStream(); }
+        } else {
+          cleanupRecordingStream();
+        }
+      }
+
+      function cleanupRecordingStream() {
+        if (state.recordStream) {
+          state.recordStream.getTracks().forEach(t => t.stop());
+          state.recordStream = null;
+        }
+        state.recorder = null;
+      }
+
+      // Render Messages
+      function clearMessagesUI() {
+        state.renderedIds.clear();
+        Array.from(el.messagesContainer.children).forEach(child => {
+          if (child !== el.welcomeNotice) child.remove();
+        });
+        el.welcomeNotice.classList.remove('hidden');
+      }
+
+      function hideWelcome() {
+        if (el.welcomeNotice) el.welcomeNotice.classList.add('hidden');
+      }
+
+      function scrollToBottom() {
+        el.messagesContainer.scrollTop = el.messagesContainer.scrollHeight;
+      }
+
+      function renderTextBubble({ direction, sender, text, time }) {
+        hideWelcome();
+        const isOut = direction === 'out';
+        const row = document.createElement('div');
+        row.className = 'flex ' + (isOut ? 'justify-end' : 'justify-start') + ' msg-anim';
+
+        const bubbleClass = isOut
+          ? 'bubble-out bg-wa-outLight dark:bg-wa-outDark text-slate-900 dark:text-slate-100'
+          : 'bubble-in bg-white dark:bg-wa-headerDark text-slate-900 dark:text-slate-100';
+
+        row.innerHTML =
+          '<div class="group relative max-w-[85%] sm:max-w-[72%] px-3.5 py-2 ' + bubbleClass + '">' +
+            (!isOut ? '<div class="text-[11px] font-semibold text-wa-teal dark:text-wa-green mb-0.5">' + escapeHtml(sender) + '</div>' : '') +
+            '<div class="text-sm whitespace-pre-wrap break-words leading-relaxed">' + linkify(text) + '</div>' +
+            '<div class="flex items-center justify-end gap-1.5 mt-1">' +
+              '<button type="button" class="copy-msg-btn opacity-70 sm:opacity-0 sm:group-hover:opacity-100 text-[11px] text-slate-500 dark:text-slate-300 hover:text-wa-teal dark:hover:text-wa-green transition-opacity inline-flex items-center gap-0.5" title="Copy text">' +
+                '<i data-lucide="copy" class="w-3 h-3"></i>' +
+              '</button>' +
+              '<span class="text-[10px] text-slate-500 dark:text-slate-300/80">' + formatTime(time) + '</span>' +
+              (isOut ? '<i data-lucide="check-check" class="w-3.5 h-3.5 text-sky-500"></i>' : '') +
+            '</div>' +
+          '</div>';
+
+        const copyBtn = row.querySelector('.copy-msg-btn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => copyToClipboard(text, 'Message copied'));
+        }
+
+        el.messagesContainer.appendChild(row);
+        lucide.createIcons({ nodes: [row] });
+        scrollToBottom();
+      }
+
+      function renderFileBubble({ direction, sender, name, size, mime, time, progress }) {
+        hideWelcome();
+        const isOut = direction === 'out';
+        const row = document.createElement('div');
+        row.className = 'flex ' + (isOut ? 'justify-end' : 'justify-start') + ' msg-anim';
+
+        const bubbleClass = isOut
+          ? 'bubble-out bg-wa-outLight dark:bg-wa-outDark text-slate-900 dark:text-slate-100'
+          : 'bubble-in bg-white dark:bg-wa-headerDark text-slate-900 dark:text-slate-100';
+
+        row.innerHTML =
+          '<div class="max-w-[85%] sm:max-w-[340px] w-full p-2.5 ' + bubbleClass + '">' +
+            (!isOut ? '<div class="text-[11px] font-semibold text-wa-teal dark:text-wa-green mb-1 px-1">' + escapeHtml(sender) + '</div>' : '') +
+            '<div class="file-preview-slot mb-1.5 hidden"></div>' +
+            '<div class="flex items-center gap-2.5 p-2 rounded-lg bg-black/5 dark:bg-black/20">' +
+              '<div class="w-10 h-10 rounded-lg bg-wa-teal/15 dark:bg-wa-green/20 text-wa-teal dark:text-wa-green flex items-center justify-center shrink-0">' +
+                '<i data-lucide="' + getFileIcon(mime, name) + '" class="w-5 h-5"></i>' +
+              '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<p class="text-xs font-semibold truncate" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</p>' +
+                '<p class="text-[11px] text-slate-500 dark:text-slate-300">' + formatBytes(size) + ' • <span class="file-status-text">' + progress + '%</span></p>' +
+                '<div class="file-progress-wrap mt-1.5 h-1.5 w-full bg-slate-300/70 dark:bg-slate-600 rounded-full overflow-hidden">' +
+                  '<div class="file-progress-bar h-full bg-wa-green transition-all duration-150" style="width:' + progress + '%"></div>' +
+                '</div>' +
+              '</div>' +
+              '<a class="file-download-btn hidden p-2 rounded-full bg-wa-teal hover:bg-wa-tealDark text-white transition-colors shrink-0" target="_blank" rel="noopener noreferrer" title="Download file">' +
+                '<i data-lucide="download" class="w-4 h-4"></i>' +
+              '</a>' +
+            '</div>' +
+            '<div class="flex items-center justify-end gap-1 mt-1 px-0.5">' +
+              '<span class="text-[10px] text-slate-500 dark:text-slate-300/80">' + formatTime(time) + '</span>' +
+              (isOut ? '<i data-lucide="check-check" class="w-3.5 h-3.5 text-sky-500"></i>' : '') +
+            '</div>' +
+          '</div>';
+
+        el.messagesContainer.appendChild(row);
+        lucide.createIcons({ nodes: [row] });
+        scrollToBottom();
+        return row;
+      }
+
+      function updateFileProgress(row, pct) {
+        if (!row) return;
+        const bar = row.querySelector('.file-progress-bar');
+        const txt = row.querySelector('.file-status-text');
+        if (bar) bar.style.width = pct + '%';
+        if (txt) txt.textContent = pct < 100 ? pct + '%' : 'Ready';
+      }
+
+      function finalizeFileBubble(row, { name, mime, url }) {
+        if (!row) return;
+        updateFileProgress(row, 100);
+        const progressWrap = row.querySelector('.file-progress-wrap');
+        if (progressWrap) progressWrap.classList.add('hidden');
+
+        const dl = row.querySelector('.file-download-btn');
+        if (dl && url) {
+          dl.href = getDownloadUrl(url);
+          dl.download = name;
+          dl.classList.remove('hidden');
+        }
+
+        const slot = row.querySelector('.file-preview-slot');
+        if (slot && mime && url) {
+          if (mime.startsWith('image/')) {
+            slot.classList.remove('hidden');
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = name;
+            img.className = 'w-full max-h-60 object-cover rounded-lg cursor-pointer hover:opacity-95 transition-opacity';
+            img.addEventListener('click', () => openLightbox(url, name));
+            slot.appendChild(img);
+          } else if (mime.startsWith('video/')) {
+            slot.classList.remove('hidden');
+            const video = document.createElement('video');
+            video.src = url;
+            video.controls = true;
+            video.className = 'w-full max-h-60 rounded-lg bg-black';
+            slot.appendChild(video);
+          } else if (mime.startsWith('audio/')) {
+            slot.classList.remove('hidden');
+            const audio = document.createElement('audio');
+            audio.src = url;
+            audio.controls = true;
+            audio.className = 'w-full';
+            slot.appendChild(audio);
+          }
+        }
+        scrollToBottom();
+      }
+
+      function getFileIcon(mime, name) {
+        if (mime && mime.startsWith('image/')) return 'image';
+        if (mime && mime.startsWith('video/')) return 'film';
+        if (mime && mime.startsWith('audio/')) return 'mic';
+        if (/\.pdf$/i.test(name) || mime === 'application/pdf') return 'file-text';
+        if (/\.(zip|rar|7z|tar|gz)$/i.test(name)) return 'file-archive';
+        if (/\.(xls|xlsx|csv)$/i.test(name)) return 'file-spreadsheet';
+        return 'file';
+      }
+
+      function openLightbox(url, title) {
+        el.lightboxImg.src = url;
+        el.lightboxTitle.textContent = title || 'Image';
+        el.lightboxDownload.href = getDownloadUrl(url);
+        el.lightboxDownload.download = title || 'image.png';
+        el.lightboxModal.classList.remove('hidden');
+      }
+      function closeLightbox() {
+        el.lightboxModal.classList.add('hidden');
+        el.lightboxImg.src = '';
+      }
+
+      function openSidebarMobile() {
+        el.sidebar.classList.remove('-translate-x-full');
+      }
+      function closeSidebarMobile() {
+        if (window.innerWidth < 768) {
+          el.sidebar.classList.add('-translate-x-full');
+        }
+      }
+
+      function autoResizeTextarea() {
+        el.messageInput.style.height = 'auto';
+        el.messageInput.style.height = Math.min(el.messageInput.scrollHeight, 128) + 'px';
+      }
+
+      function applyTheme(dark) {
+        state.darkMode = dark;
+        document.documentElement.classList.toggle('dark', dark);
+        storageSet('qdrop_dark', dark ? '1' : '0');
+        el.themeToggleBtn.innerHTML = dark
+          ? '<i data-lucide="sun" class="w-4 h-4"></i>'
+          : '<i data-lucide="moon" class="w-4 h-4"></i>';
+        lucide.createIcons({ nodes: [el.themeToggleBtn] });
+      }
+
+      // Event Listeners
+      el.openSidebarBtn.addEventListener('click', openSidebarMobile);
+      el.closeSidebarBtn.addEventListener('click', closeSidebarMobile);
+      el.themeToggleBtn.addEventListener('click', () => applyTheme(!state.darkMode));
+
+      el.deviceNameInput.addEventListener('change', async () => {
+        const val = el.deviceNameInput.value.trim() || detectDefaultDeviceName();
+        state.deviceName = val;
+        el.deviceNameInput.value = val;
+        storageSet('qdrop_name', val);
+        if (state.channel) {
+          try { await state.channel.track({ name: state.deviceName, joinedAt: Date.now() }); } catch (e) {}
+        }
+        showToast('Device name updated');
       });
-      container.innerHTML = html;
-  }
 
-  function toggleDrilldown(id) {
-      const el = document.getElementById(id);
-      if(el) el.classList.toggle('active');
-  }
+      el.reconnectPeerBtn.addEventListener('click', () => {
+        joinRoomChannel(state.activeRoomId, state.activeRoomLabel);
+        showToast('Refreshing sync...');
+      });
 
-  function fetchLiveReport() {
-      document.getElementById('liveReportContainer').innerHTML = 'Loading live reports...';
-      callBackend('getLiveManagerReport', {}, (data) => { buildMultiMeetingReports(data, 'liveReportContainer'); });
-  }
+      el.newCodeBtn.addEventListener('click', () => {
+        state.activeRoom = null;
+        state.myCode = generateCode(6);
+        storageSet('qdrop_code', state.myCode);
+        joinRoomChannel('CODE-' + state.myCode, state.myCode);
+        showToast('Generated new pairing code');
+      });
 
-  function fetchHistoryReport() {
-      const date = document.getElementById('historyDate').value;
-      if(!date) return showToast("Select a date", "error");
-      document.getElementById('historyReportContainer').innerHTML = 'Fetching reports...';
-      callBackend('getHistoricalReport', {date: date}, (data) => { buildMultiMeetingReports(data, 'historyReportContainer'); });
-  }
-</script>
+      el.copyCodeBtn.addEventListener('click', () => {
+        copyToClipboard(state.myCode, 'Pairing code copied: ' + state.myCode);
+      });
+
+      el.copyLinkBtn.addEventListener('click', () => {
+        copyToClipboard(getJoinUrl(), 'Join link copied!');
+      });
+
+      el.connectForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        connectToCode(el.remoteCodeInput.value);
+      });
+
+      el.personalRoomForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        enterPersonalRoom(el.roomNameInput.value, el.roomPinInput.value);
+      });
+
+      el.copyRoomLinkBtn.addEventListener('click', () => {
+        const rName = el.roomNameInput.value.trim();
+        const rPin = el.roomPinInput.value.trim();
+        if (!rName) {
+          showToast('Enter a room name first');
+          return;
+        }
+        const isWebUrl = /^https?:\/\//i.test(window.location.href);
+        const base = isWebUrl ? (window.location.origin + window.location.pathname) : window.location.href.split('?')[0];
+        let url = base + '?room=' + encodeURIComponent(rName);
+        if (rPin) url += '&pin=' + encodeURIComponent(rPin);
+        copyToClipboard(url, 'Bookmarkable room URL copied!');
+      });
+
+      el.leaveRoomBtn.addEventListener('click', leavePersonalRoom);
+
+      el.autoDownloadToggleBtn.addEventListener('click', () => {
+        state.autoDownload = !state.autoDownload;
+        storageSet('qdrop_autodl', state.autoDownload ? '1' : '0');
+        updateAutoDownloadUI();
+        showToast(state.autoDownload ? 'Auto-save incoming files: ON' : 'Auto-save incoming files: OFF');
+      });
+
+      el.soundToggleBtn.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.soundToggleBtn.innerHTML = state.soundEnabled
+          ? '<i data-lucide="volume-2" class="w-4 h-4"></i>'
+          : '<i data-lucide="volume-x" class="w-4 h-4"></i>';
+        lucide.createIcons({ nodes: [el.soundToggleBtn] });
+        showToast(state.soundEnabled ? 'Sound on' : 'Sound muted');
+      });
+
+      el.clearChatBtn.addEventListener('click', () => el.clearModal.classList.remove('hidden'));
+      el.cancelClearBtn.addEventListener('click', () => el.clearModal.classList.add('hidden'));
+      el.confirmClearBtn.addEventListener('click', async () => {
+        el.clearModal.classList.add('hidden');
+        if (state.client && state.activeRoomId) {
+          try {
+            await state.client.from(TABLE_NAME).delete().eq('room_id', state.activeRoomId);
+          } catch (e) {}
+        }
+        clearMessagesUI();
+        showToast('Chat cleared');
+      });
+
+      el.attachFileBtn.addEventListener('click', () => el.fileInput.click());
+      el.attachMediaBtn.addEventListener('click', () => el.mediaInput.click());
+      el.cameraCaptureBtn.addEventListener('click', () => el.cameraInput.click());
+
+      el.fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          sendFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      el.mediaInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          sendFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      el.cameraInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          sendFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      el.voiceRecordBtn.addEventListener('click', startVoiceRecording);
+      el.cancelVoiceBtn.addEventListener('click', () => stopVoiceRecording(true));
+      el.sendVoiceBtn.addEventListener('click', () => stopVoiceRecording(false));
+
+      el.messageInput.addEventListener('input', () => {
+        autoResizeTextarea();
+        if (state.channel && !state.typingTimeout) {
+          state.channel.send({
+            type: 'broadcast',
+            event: 'typing',
+            payload: { senderId: state.senderId, name: state.deviceName }
+          });
+          state.typingTimeout = setTimeout(() => { state.typingTimeout = null; }, 1200);
+        }
+      });
+
+      el.messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      el.sendBtn.addEventListener('click', sendMessage);
+
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        const pastedFiles = [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].kind === 'file') {
+            const f = items[i].getAsFile();
+            if (f) pastedFiles.push(f);
+          }
+        }
+        if (pastedFiles.length) {
+          e.preventDefault();
+          sendFiles(pastedFiles);
+        }
+      });
+
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        el.dropOverlay.classList.remove('hidden');
+      });
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          el.dropOverlay.classList.add('hidden');
+        }
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        el.dropOverlay.classList.add('hidden');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          sendFiles(e.dataTransfer.files);
+        }
+      });
+
+      el.closeLightboxBtn.addEventListener('click', closeLightbox);
+      el.lightboxModal.addEventListener('click', (e) => {
+        if (e.target === el.lightboxModal) closeLightbox();
+      });
+
+      // Re-sync messages when phone unlocks or tab becomes visible again
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.client && state.activeRoomId) {
+          refreshRoomMessages();
+        }
+      });
+
+      // Init on Load
+      function bootstrap() {
+        injectPwaManifest();
+
+        state.senderId = storageGet('qdrop_sender_id', '');
+        if (!state.senderId) {
+          state.senderId = 'dev_' + Date.now().toString(36) + '_' + generateCode(6);
+          storageSet('qdrop_sender_id', state.senderId);
+        }
+
+        state.deviceName = storageGet('qdrop_name', detectDefaultDeviceName());
+        el.deviceNameInput.value = state.deviceName;
+        state.myCode = storageGet('qdrop_code', generateCode(6));
+        state.autoDownload = storageGet('qdrop_autodl', '0') === '1';
+        updateAutoDownloadUI();
+
+        const savedDark = storageGet('qdrop_dark', '0') === '1';
+        applyTheme(savedDark);
+
+        const params = new URLSearchParams(window.location.search);
+        const urlJoin = (params.get('join') || '').trim().toUpperCase();
+        const urlRoom = (params.get('room') || '').trim();
+        const urlPin = (params.get('pin') || '').trim();
+        const savedRoom = storageGet('qdrop_room_name', '');
+        const savedPin = storageGet('qdrop_room_pin', '');
+
+        if ((urlJoin || urlRoom) && window.innerWidth < 768) {
+          el.sidebar.classList.add('-translate-x-full');
+        }
+
+        lucide.createIcons();
+
+        if (urlRoom) {
+          enterPersonalRoom(urlRoom, urlPin);
+        } else if (urlJoin) {
+          state.myCode = urlJoin;
+          storageSet('qdrop_code', urlJoin);
+          try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+          joinRoomChannel('CODE-' + urlJoin, urlJoin);
+        } else {
+          if (savedRoom) {
+            el.roomNameInput.value = savedRoom;
+            el.roomPinInput.value = savedPin;
+          }
+          joinRoomChannel('CODE-' + state.myCode, state.myCode);
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
 </body>
 </html>
