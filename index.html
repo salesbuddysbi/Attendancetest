@@ -596,13 +596,37 @@
         );
       }
 
-      // Build Cloudinary force-download URL when applicable
+      // Build Cloudinary download URL safely (never inject fl_attachment on /raw/upload/)
       function getDownloadUrl(url) {
         if (!url) return '#';
-        if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('/fl_attachment/')) {
+        if (
+          url.includes('res.cloudinary.com') &&
+          (url.includes('/image/upload/') || url.includes('/video/upload/')) &&
+          !url.includes('/fl_attachment/')
+        ) {
           return url.replace('/upload/', '/upload/fl_attachment/');
         }
         return url;
+      }
+
+      // Download file with original filename via Blob (works for PDFs, docs, ZIPs, images, videos)
+      async function downloadFileWithOriginalName(url, filename) {
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const blob = await resp.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename || 'download';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        } catch (e) {
+          window.open(getDownloadUrl(url), '_blank', 'noopener,noreferrer');
+        }
       }
 
       let toastTimer = null;
@@ -991,7 +1015,7 @@
             hideRemoteTyping();
             playChime('in');
             if (state.autoDownload && row.file_url) {
-              triggerAutoDownload(getDownloadUrl(row.file_url), row.file_name);
+              triggerAutoDownload(row.file_url, row.file_name);
               showToast('Auto-saved: ' + row.file_name);
             }
           }
@@ -1093,7 +1117,13 @@
             reject(new Error('Add your Cloudinary Cloud Name & Upload Preset in index.html'));
             return;
           }
-          const url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(CONFIG.CLOUDINARY_CLOUD_NAME) + '/auto/upload';
+          const mime = file.type || '';
+          const resourceType = mime.startsWith('image/')
+            ? 'image'
+            : (mime.startsWith('video/') || mime.startsWith('audio/'))
+              ? 'video'
+              : 'raw';
+          const url = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(CONFIG.CLOUDINARY_CLOUD_NAME) + '/' + resourceType + '/upload';
           const xhr = new XMLHttpRequest();
           const formData = new FormData();
           formData.append('file', file);
@@ -1184,17 +1214,7 @@
       }
 
       function triggerAutoDownload(url, filename) {
-        try {
-          const a = document.createElement('a');
-          a.href = url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.download = filename || 'download';
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        } catch (e) {}
+        downloadFileWithOriginalName(url, filename);
       }
 
       // Typing indicator
@@ -1386,9 +1406,13 @@
 
         const dl = row.querySelector('.file-download-btn');
         if (dl && url) {
-          dl.href = getDownloadUrl(url);
+          dl.href = url;
           dl.download = name;
           dl.classList.remove('hidden');
+          dl.addEventListener('click', (e) => {
+            e.preventDefault();
+            downloadFileWithOriginalName(url, name);
+          });
         }
 
         const slot = row.querySelector('.file-preview-slot');
